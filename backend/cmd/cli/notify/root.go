@@ -10,7 +10,7 @@ import (
 	"github.com/uptrace/bun"
 	"gitlab.com/jacky850509/secra/internal/config"
 	"gitlab.com/jacky850509/secra/internal/model"
-	"gitlab.com/jacky850509/secra/internal/service"
+	"gitlab.com/jacky850509/secra/internal/notifier"
 	"gitlab.com/jacky850509/secra/internal/storage"
 )
 
@@ -27,7 +27,8 @@ var digestCmd = &cobra.Command{
 		db := storage.NewDB(cfg.PostgresDSN, false)
 		defer db.Close()
 
-		notifier := service.NewNotificationService(cfg.SMTPConfig, db.DB)
+		registry := notifier.DefaultRegistry()
+		dispatcher := notifier.NewDispatcher(db.DB, registry)
 		ctx := context.Background()
 
 		// 1. Fetch all users with scheduled notifications
@@ -37,7 +38,7 @@ var digestCmd = &cobra.Command{
 		for _, u := range users {
 			if shouldNotifyUser(u) {
 				log.Printf("📬 Preparing digest for %s (%s)", u.Username, u.Email)
-				sendUserDigest(ctx, db.DB, notifier, u)
+				sendUserDigest(ctx, db.DB, dispatcher, u)
 			}
 		}
 	},
@@ -62,7 +63,7 @@ func shouldNotifyUser(u model.User) bool {
 	return true
 }
 
-func sendUserDigest(ctx context.Context, db *bun.DB, notifier service.NotificationService, u model.User) {
+func sendUserDigest(ctx context.Context, db *bun.DB, dispatcher *notifier.Dispatcher, u model.User) {
 	type cveInfo struct {
 		SourceUID string `bun:"source_uid"`
 		Title     string `bun:"title"`
@@ -92,13 +93,9 @@ func sendUserDigest(ctx context.Context, db *bun.DB, notifier service.Notificati
 	}
 	body += "\nCheck details at: http://localhost:8081\n"
 
-	err = notifier.SendEmail(ctx, u.Email, "SECRA: Your Vulnerability Digest", body)
-	if err == nil {
-		db.NewUpdate().Model(&u).Set("last_notified_at = ?", time.Now()).WherePK().Exec(ctx)
-		log.Printf("✅ Digest sent to %s", u.Email)
-	} else {
-		log.Printf("❌ Failed to send digest: %v", err)
-	}
+	dispatcher.SendToUser(ctx, u.ID.String(), "SECRA: Your Vulnerability Digest", body, nil)
+	db.NewUpdate().Model(&u).Set("last_notified_at = ?", time.Now()).WherePK().Exec(ctx)
+	log.Printf("✅ Digest sent to %s (%s)", u.Username, u.Email)
 }
 
 func init() {
