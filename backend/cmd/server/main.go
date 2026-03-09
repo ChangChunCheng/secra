@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net"
@@ -42,6 +43,9 @@ func main() {
 
 	// 3. Initialize default admin user if not exists
 	initializeDefaultAdmin(dbWrapper, cfg)
+
+	// 3b. Seed notification providers from env (first startup only)
+	seedNotificationProviders(dbWrapper, cfg)
 
 	// 4. Initialize notification dispatcher
 	notifRegistry := notifier.DefaultRegistry()
@@ -163,4 +167,91 @@ func initializeDefaultAdmin(db *storage.DBWrapper, cfg *config.AppConfig) {
 		log.Printf("✅ Default admin user '%s' created successfully", cfg.DefaultAdminUsername)
 		log.Printf("🔑 Username: %s, Password: %s", cfg.DefaultAdminUsername, cfg.DefaultAdminPassword)
 	}
+}
+
+func seedNotificationProviders(dbw *storage.DBWrapper, cfg *config.AppConfig) {
+	ctx := context.Background()
+
+	// Check if providers have already been seeded (migration inserts 1 email row)
+	var count int
+	err := dbw.DB.NewSelect().Table("notification_providers").ColumnExpr("COUNT(*)").Scan(ctx, &count)
+	if err != nil {
+		log.Printf("⚠️  Failed to check notification providers: %v", err)
+		return
+	}
+
+	if count > 1 {
+		return // Already seeded beyond the initial migration row
+	}
+
+	log.Println("📝 Seeding notification providers from environment...")
+
+	type providerSeed struct {
+		typ     string
+		name    string
+		enabled bool
+		config  map[string]interface{}
+	}
+
+	// Build email config from SMTP settings
+	emailEnabled := cfg.SMTPConfig.Host != ""
+	emailConfig := map[string]interface{}{}
+	if emailEnabled {
+		emailConfig = map[string]interface{}{
+			"host":       cfg.SMTPConfig.Host,
+			"port":       cfg.SMTPConfig.Port,
+			"user":       cfg.SMTPConfig.User,
+			"password":   cfg.SMTPConfig.Password,
+			"from":       cfg.SMTPConfig.From,
+			"encryption": cfg.SMTPConfig.Encryption,
+		}
+	}
+
+	// Build telegram config
+	telegramEnabled := cfg.TelegramBotToken != ""
+	telegramConfig := map[string]interface{}{}
+	if telegramEnabled {
+		telegramConfig = map[string]interface{}{
+			"bot_token": cfg.TelegramBotToken,
+		}
+	}
+
+	// Build LINE config
+	lineEnabled := cfg.LINEChannelAccessToken != ""
+	lineConfig := map[string]interface{}{}
+	if lineEnabled {
+		lineConfig = map[string]interface{}{
+			"channel_access_token": cfg.LINEChannelAccessToken,
+		}
+	}
+
+	providers := []providerSeed{
+		{typ: "email", name: "Email (SMTP)", enabled: emailEnabled, config: emailConfig},
+		{typ: "slack", name: "Slack", enabled: false, config: map[string]interface{}{}},
+		{typ: "discord", name: "Discord", enabled: false, config: map[string]interface{}{}},
+		{typ: "telegram", name: "Telegram", enabled: telegramEnabled, config: telegramConfig},
+		{typ: "line", name: "LINE", enabled: lineEnabled, config: lineConfig},
+		{typ: "teams", name: "Microsoft Teams", enabled: false, config: map[string]interface{}{}},
+		{typ: "webhook", name: "Webhook", enabled: false, config: map[string]interface{}{}},
+	}
+
+	for _, p := range providers {
+		cfgJSON, err := json.Marshal(p.config)
+		if err != nil {
+			log.Printf("⚠️  Failed to marshal config for provider %s: %v", p.typ, err)
+			continue
+		}
+
+		_, err = dbw.DB.ExecContext(ctx, `
+			INSERT INTO notification_providers (id, type, name, enabled, config, created_at, updated_at)
+			VALUES (gen_random_uuid(), ?, ?, ?, ?::jsonb, now(), now())
+			ON CONFLICT (type) DO NOTHING
+		`, p.typ, p.name, p.enabled, string(cfgJSON))
+
+		if err != nil {
+			log.Printf("⚠️  Failed to seed notification provider %s: %v", p.typ, err)
+		}
+	}
+
+	log.Println("✅ Notification providers seeded successfully")
 }

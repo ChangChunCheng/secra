@@ -58,6 +58,10 @@ type AppConfig struct {
 	// Import Scheduler (cron format, default: every hour at 0 minutes)
 	ImportSchedule string
 	ImportEnabled  bool
+
+	// Notification Provider Tokens (used for initial seeding only)
+	TelegramBotToken       string
+	LINEChannelAccessToken string
 }
 
 func Load() *AppConfig {
@@ -110,6 +114,9 @@ func Load() *AppConfig {
 		AutoMigrate:    autoMigrate,
 		ImportSchedule: getEnv("IMPORT_SCHEDULE", "0 0 * * * *"), // Every hour at 0 minutes
 		ImportEnabled:  importEnabled,
+
+		TelegramBotToken:       getEnv("TELEGRAM_BOT_TOKEN", ""),
+		LINEChannelAccessToken: getEnv("LINE_CHANNEL_ACCESS_TOKEN", ""),
 	}
 }
 
