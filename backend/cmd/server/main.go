@@ -87,7 +87,7 @@ func main() {
 	grpc_server.RegisterServices(grpcSrv, dbWrapper.DB)
 
 	// 5. Prepare HTTP
-	httpSrv := http_server.NewServer(dbWrapper.DB)
+	httpSrv := http_server.NewServer(dbWrapper.DB, notifRegistry, dispatcher)
 	webSrv := &http.Server{
 		Addr:    cfg.HTTPPort,
 		Handler: httpSrv,

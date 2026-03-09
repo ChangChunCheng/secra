@@ -9,15 +9,18 @@ import (
 
 	"github.com/uptrace/bun"
 	"gitlab.com/jacky850509/secra/internal/model"
+	"gitlab.com/jacky850509/secra/internal/notifier"
 	"gitlab.com/jacky850509/secra/internal/service"
 )
 
-func RegisterRoutes(mux *http.ServeMux, db *bun.DB, userSvc service.UserServicer, cveSvc service.CveServicer, subSvc service.SubscriptionServicer) {
+func RegisterRoutes(mux *http.ServeMux, db *bun.DB, userSvc service.UserServicer, cveSvc service.CveServicer, subSvc service.SubscriptionServicer, registry *notifier.Registry, dispatcher *notifier.Dispatcher) {
 	h := &handler{
-		db:      db,
-		userSvc: userSvc,
-		cveSvc:  cveSvc,
-		subSvc:  subSvc,
+		db:         db,
+		userSvc:    userSvc,
+		cveSvc:     cveSvc,
+		subSvc:     subSvc,
+		registry:   registry,
+		dispatcher: dispatcher,
 	}
 
 	p := "/api/v1"
@@ -48,13 +51,26 @@ func RegisterRoutes(mux *http.ServeMux, db *bun.DB, userSvc service.UserServicer
 	// Admin
 	mux.HandleFunc(p+"/admin/users", h.enableCORS(h.apiAdminUsers))
 	mux.HandleFunc(p+"/admin/users/role", h.enableCORS(h.apiUpdateUserRole))
+
+	// Admin - Notification Providers
+	mux.HandleFunc(p+"/admin/notification-providers", h.enableCORS(h.apiAdminProviders))
+	mux.HandleFunc(p+"/admin/notification-providers/seed", h.enableCORS(h.apiAdminProviderSeed))
+	mux.HandleFunc(p+"/admin/notification-providers/", h.enableCORS(h.apiAdminProviderUpdate))
+
+	// User - Notification Channels
+	mux.HandleFunc(p+"/notification-providers", h.enableCORS(h.apiAvailableProviders))
+	mux.HandleFunc(p+"/notification-channels", h.enableCORS(h.apiUserChannels))
+	mux.HandleFunc(p+"/notification-channels/test", h.enableCORS(h.apiTestChannel))
+	mux.HandleFunc(p+"/notification-channels/", h.enableCORS(h.apiUserChannelUpdate))
 }
 
 type handler struct {
-	db      *bun.DB
-	userSvc service.UserServicer
-	cveSvc  service.CveServicer
-	subSvc  service.SubscriptionServicer
+	db         *bun.DB
+	userSvc    service.UserServicer
+	cveSvc     service.CveServicer
+	subSvc     service.SubscriptionServicer
+	registry   *notifier.Registry
+	dispatcher *notifier.Dispatcher
 }
 
 func (h *handler) respondJSON(w http.ResponseWriter, status int, data interface{}) {
