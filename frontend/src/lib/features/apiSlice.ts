@@ -1,16 +1,18 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { 
-  CVEWithSource, 
+import type {
+  CVEWithSource,
   CVEDetailResponse,
-  PaginatedResponse, 
-  StatsResponse, 
+  PaginatedResponse,
+  StatsResponse,
   DashboardResponse,
   User,
   UpdateUserRequest,
   Vendor,
   Product,
   SubscriptionTarget,
-  ApiError
+  ApiError,
+  NotificationProvider,
+  NotificationChannel,
 } from '../types';
 
 export const apiSlice = createApi({
@@ -23,7 +25,7 @@ export const apiSlice = createApi({
     },
     credentials: 'include',
   }),
-  tagTypes: ['CVE', 'User', 'Vendor', 'Product', 'Stats', 'Subscription'],
+  tagTypes: ['CVE', 'User', 'Vendor', 'Product', 'Stats', 'Subscription', 'NotificationProvider', 'NotificationChannel'],
   endpoints: (builder) => ({
     getMe: builder.query<User, void>({
       query: () => '/me',
@@ -82,15 +84,52 @@ export const apiSlice = createApi({
       query: (data) => ({ url: '/admin/users/role', method: 'PATCH', body: data }),
       invalidatesTags: ['User'],
     }),
+    // Admin notification providers
+    getAdminProviders: builder.query<NotificationProvider[], void>({
+      query: () => '/admin/notification-providers',
+      providesTags: ['NotificationProvider'],
+    }),
+    updateProvider: builder.mutation<{ status: string }, { id: string; enabled?: boolean; name?: string; config?: Record<string, unknown> }>({
+      query: ({ id, ...data }) => ({ url: `/admin/notification-providers/${id}`, method: 'PUT', body: data }),
+      invalidatesTags: ['NotificationProvider'],
+    }),
+    seedProviders: builder.mutation<{ status: string }, void>({
+      query: () => ({ url: '/admin/notification-providers/seed', method: 'POST' }),
+      invalidatesTags: ['NotificationProvider'],
+    }),
+    // User notification channels
+    getAvailableProviders: builder.query<NotificationProvider[], void>({
+      query: () => '/notification-providers',
+      providesTags: ['NotificationProvider'],
+    }),
+    getMyChannels: builder.query<NotificationChannel[], void>({
+      query: () => '/notification-channels',
+      providesTags: ['NotificationChannel'],
+    }),
+    createChannel: builder.mutation<{ status: string; id: string }, { provider_id: string; config: Record<string, unknown> }>({
+      query: (data) => ({ url: '/notification-channels', method: 'POST', body: data }),
+      invalidatesTags: ['NotificationChannel'],
+    }),
+    updateChannel: builder.mutation<{ status: string }, { id: string; enabled?: boolean; config?: Record<string, unknown> }>({
+      query: ({ id, ...data }) => ({ url: `/notification-channels/${id}`, method: 'PUT', body: data }),
+      invalidatesTags: ['NotificationChannel'],
+    }),
+    deleteChannel: builder.mutation<{ status: string }, string>({
+      query: (id) => ({ url: `/notification-channels/${id}`, method: 'DELETE' }),
+      invalidatesTags: ['NotificationChannel'],
+    }),
+    testChannel: builder.mutation<{ status: string }, string>({
+      query: (channelId) => ({ url: '/notification-channels/test', method: 'POST', body: { channel_id: channelId } }),
+    }),
   }),
 });
 
-export const { 
-  useGetMeQuery, 
+export const {
+  useGetMeQuery,
   useUpdateMeMutation,
   useLogoutApiMutation,
-  useGetStatsQuery, 
-  useGetCVEsQuery, 
+  useGetStatsQuery,
+  useGetCVEsQuery,
   useGetCVEDetailQuery,
   useGetVendorsQuery,
   useGetProductsQuery,
@@ -100,4 +139,13 @@ export const {
   useUpdateThresholdMutation,
   useGetAdminUsersQuery,
   useUpdateUserRoleMutation,
+  useGetAdminProvidersQuery,
+  useUpdateProviderMutation,
+  useSeedProvidersMutation,
+  useGetAvailableProvidersQuery,
+  useGetMyChannelsQuery,
+  useCreateChannelMutation,
+  useUpdateChannelMutation,
+  useDeleteChannelMutation,
+  useTestChannelMutation,
 } = apiSlice;

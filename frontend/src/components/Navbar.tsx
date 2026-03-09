@@ -6,7 +6,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/lib/store';
 import { logout as clearLocalAuth } from '@/lib/features/authSlice';
 import { useLogoutApiMutation } from '@/lib/features/apiSlice';
-import { Shield, LayoutDashboard, Database, Package, User, LogOut, ShieldCheck, Menu, X } from 'lucide-react';
+import { Shield, LayoutDashboard, Database, Package, User, LogOut, ShieldCheck, Menu, X, Bell } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -74,10 +74,19 @@ export default function Navbar() {
             {isAuthenticated ? (
               <>
                 {user?.role === 'admin' && (
-                  <Link href="/admin/users" className="text-yellow-600 hover:text-yellow-400 flex items-center gap-2 text-[10px] font-black uppercase tracking-tighter">
-                    <ShieldCheck className="w-4 h-4" /> Admin
-                  </Link>
+                  <>
+                    <Link href="/admin/users" className="text-yellow-600 hover:text-yellow-400 flex items-center gap-2 text-[10px] font-black uppercase tracking-tighter">
+                      <ShieldCheck className="w-4 h-4" /> Admin
+                    </Link>
+                    <Link href="/admin/notifications" className="text-yellow-600 hover:text-yellow-400 flex items-center gap-2 text-[10px] font-black uppercase tracking-tighter">
+                      <Bell className="w-4 h-4" /> Notifications
+                    </Link>
+                  </>
                 )}
+                <Link href="/my/notifications" className="text-green-100 hover:text-green-400 flex items-center gap-2 text-[10px] font-black uppercase group">
+                  <Bell className="w-4 h-4 text-green-500" />
+                  <span className="border-b border-dashed border-green-900 group-hover:border-green-400 transition-colors">Notifications</span>
+                </Link>
                 <Link href="/my/dashboard" className="text-green-100 hover:text-green-400 flex items-center gap-2 text-[10px] font-black uppercase group">
                   <User className="w-4 h-4 text-green-500" /> 
                   <span className="border-b border-dashed border-green-900 group-hover:border-green-400 transition-colors">
@@ -152,16 +161,33 @@ export default function Navbar() {
                     <div className="text-[10px] text-green-800 font-black uppercase mb-3 tracking-widest">Account</div>
                     
                     {user?.role === 'admin' && (
-                      <Link 
-                        href="/admin/users"
-                        onClick={closeMobileMenu}
-                        className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm font-black uppercase bg-yellow-900/20 text-yellow-500 border border-yellow-900"
-                      >
-                        <ShieldCheck className="w-5 h-5" /> Admin Panel
-                      </Link>
+                      <>
+                        <Link
+                          href="/admin/users"
+                          onClick={closeMobileMenu}
+                          className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm font-black uppercase bg-yellow-900/20 text-yellow-500 border border-yellow-900"
+                        >
+                          <ShieldCheck className="w-5 h-5" /> Admin Panel
+                        </Link>
+                        <Link
+                          href="/admin/notifications"
+                          onClick={closeMobileMenu}
+                          className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm font-black uppercase bg-yellow-900/20 text-yellow-500 border border-yellow-900"
+                        >
+                          <Bell className="w-5 h-5" /> Notifications
+                        </Link>
+                      </>
                     )}
-                    
-                    <Link 
+
+                    <Link
+                      href="/my/notifications"
+                      onClick={closeMobileMenu}
+                      className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm font-black uppercase text-green-100 hover:bg-green-900/20 hover:text-green-400 transition-all"
+                    >
+                      <Bell className="w-5 h-5" /> Notifications
+                    </Link>
+
+                    <Link
                       href="/my/dashboard"
                       onClick={closeMobileMenu}
                       className="flex items-center gap-3 px-4 py-3 rounded-sm text-sm font-black uppercase text-green-100 hover:bg-green-900/20 hover:text-green-400 transition-all"

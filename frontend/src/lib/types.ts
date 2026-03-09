@@ -134,3 +134,34 @@ export interface SubscriptionTarget {
 export interface ApiError {
   error: string;
 }
+
+export interface ConfigField {
+  key: string;
+  label: string;
+  type: string; // "text" | "password" | "number" | "url"
+  required: boolean;
+  placeholder: string;
+}
+
+export interface NotificationProvider {
+  id: string;
+  type: string;
+  name: string;
+  enabled: boolean;
+  config: Record<string, unknown>;
+  provider_config_fields?: ConfigField[];
+  user_config_fields?: ConfigField[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationChannel {
+  id: string;
+  user_id: string;
+  provider_id: string;
+  enabled: boolean;
+  config: Record<string, unknown>;
+  provider?: NotificationProvider;
+  created_at: string;
+  updated_at: string;
+}
