@@ -6,6 +6,7 @@ import (
 
 	"github.com/uptrace/bun"
 	"gitlab.com/jacky850509/secra/internal/config"
+	"gitlab.com/jacky850509/secra/internal/notifier"
 	"gitlab.com/jacky850509/secra/internal/service"
 	"gitlab.com/jacky850509/secra/internal/storage"
 	"gitlab.com/jacky850509/secra/internal/util"
@@ -17,11 +18,11 @@ type NVDImporter struct {
 	service *service.NVDImportService
 }
 
-func NewNVDImporter(db *storage.DBWrapper, cfg *config.AppConfig) *NVDImporter {
+func NewNVDImporter(db *storage.DBWrapper, cfg *config.AppConfig, dispatcher *notifier.Dispatcher) *NVDImporter {
 	return &NVDImporter{
 		db:      db,
 		config:  cfg,
-		service: service.NewNVDImportService(db.DB, cfg),
+		service: service.NewNVDImportService(db.DB, cfg, dispatcher),
 	}
 }
 

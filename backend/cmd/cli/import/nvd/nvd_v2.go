@@ -46,7 +46,8 @@ var v2Nvd = &cobra.Command{
 		defer db.Close()
 
 		// Use shared NVD import service (reused by scheduler)
-		importService := service.NewNVDImportService(db.DB, cfg)
+		// Pass nil dispatcher — CLI imports skip notification dispatch
+		importService := service.NewNVDImportService(db.DB, cfg, nil)
 		count, err := importService.ImportDateRange(cmd.Context(), start, end, force)
 
 		if err != nil {

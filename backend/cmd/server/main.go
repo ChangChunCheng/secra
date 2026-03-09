@@ -20,6 +20,7 @@ import (
 	"gitlab.com/jacky850509/secra/cmd/server/http_server"
 	"gitlab.com/jacky850509/secra/internal/config"
 	"gitlab.com/jacky850509/secra/internal/db"
+	"gitlab.com/jacky850509/secra/internal/notifier"
 	"gitlab.com/jacky850509/secra/internal/scheduler"
 	"gitlab.com/jacky850509/secra/internal/storage"
 )
@@ -42,11 +43,15 @@ func main() {
 	// 3. Initialize default admin user if not exists
 	initializeDefaultAdmin(dbWrapper, cfg)
 
-	// 4. Initialize and start scheduler (if enabled)
+	// 4. Initialize notification dispatcher
+	notifRegistry := notifier.DefaultRegistry()
+	dispatcher := notifier.NewDispatcher(dbWrapper.DB, notifRegistry)
+
+	// 5. Initialize and start scheduler (if enabled)
 	var sched *scheduler.Scheduler
 	if cfg.ImportEnabled {
 		sched = scheduler.NewScheduler(dbWrapper, cfg)
-		nvdImporter := scheduler.NewNVDImporter(dbWrapper, cfg)
+		nvdImporter := scheduler.NewNVDImporter(dbWrapper, cfg, dispatcher)
 		sched.RegisterImporter(nvdImporter)
 
 		schedulerCtx := context.Background()

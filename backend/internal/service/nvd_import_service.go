@@ -11,22 +11,25 @@ import (
 	"gitlab.com/jacky850509/secra/internal/fetcher"
 	"gitlab.com/jacky850509/secra/internal/importer"
 	"gitlab.com/jacky850509/secra/internal/model"
+	"gitlab.com/jacky850509/secra/internal/notifier"
 	nvd_v2_parser "gitlab.com/jacky850509/secra/internal/parser/nvd/v2"
 	"gitlab.com/jacky850509/secra/internal/util"
 )
 
 // NVDImportService handles NVD data import with smart interval detection and chunking
 type NVDImportService struct {
-	db        *bun.DB
-	cfg       *config.AppConfig
-	lastReqAt time.Time
+	db         *bun.DB
+	cfg        *config.AppConfig
+	dispatcher *notifier.Dispatcher
+	lastReqAt  time.Time
 }
 
 // NewNVDImportService creates a new NVD import service
-func NewNVDImportService(db *bun.DB, cfg *config.AppConfig) *NVDImportService {
+func NewNVDImportService(db *bun.DB, cfg *config.AppConfig, dispatcher *notifier.Dispatcher) *NVDImportService {
 	return &NVDImportService{
-		db:  db,
-		cfg: cfg,
+		db:         db,
+		cfg:        cfg,
+		dispatcher: dispatcher,
 	}
 }
 
@@ -70,11 +73,12 @@ func (s *NVDImportService) ImportDateRange(ctx context.Context, start, end time.
 		}
 	}
 
-	// Send ONE notification with all imported CVEs
-	if len(allImportedCVEs) > 0 {
+	// Send ONE notification with all imported CVEs via the new dispatcher
+	if len(allImportedCVEs) > 0 && s.dispatcher != nil {
 		log.Printf("📧 Sending consolidated notification for %d CVEs...", len(allImportedCVEs))
-		notifier := NewNotificationService(s.cfg.SMTPConfig, s.db)
-		notifier.ProcessBatch(ctx, allImportedCVEs)
+		if err := s.dispatcher.ProcessCVEBatch(ctx, allImportedCVEs); err != nil {
+			log.Printf("⚠️ Notification dispatch failed: %v", err)
+		}
 	}
 
 	log.Printf("✅ All requested intervals processed. Total: %d CVEs", totalCount)
