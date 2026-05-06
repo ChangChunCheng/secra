@@ -143,6 +143,13 @@ export default function AdminNotificationsPage() {
 
   if (!mounted || !isAuthenticated || currentUser?.role !== 'admin') return <div className="bg-black min-h-screen" />;
 
+  const providerConfigured = (providers ?? []).filter(
+    (p) => p.provider_config_fields && p.provider_config_fields.length > 0
+  );
+  const channelTypeOnly = (providers ?? []).filter(
+    (p) => !p.provider_config_fields || p.provider_config_fields.length === 0
+  );
+
   if (isError) return (
     <div className="p-20 text-center text-red-500 border border-dashed border-red-900 mx-auto max-w-7xl mt-10 font-mono shadow-2xl">
       <AlertCircle className="mx-auto mb-4 w-10 h-10" />
@@ -195,85 +202,153 @@ export default function AdminNotificationsPage() {
           Loading Providers...
         </div>
       ) : (
-        <div className="space-y-4">
-          {providers?.map((provider) => (
-            <div key={provider.id} className="bg-black border border-green-900 rounded-sm shadow-2xl relative overflow-hidden">
-              {updating && successId === provider.id && (
-                <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] z-10 flex items-center justify-center">
-                  <Loader2 className="w-8 h-8 animate-spin text-yellow-500" />
-                </div>
-              )}
-
-              {/* Provider header */}
-              <div className="p-5 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className={`w-10 h-10 rounded-sm flex items-center justify-center ${provider.enabled ? 'bg-green-500 text-black shadow-[0_0_15px_rgba(34,197,94,0.4)]' : 'bg-green-900/20 text-green-900 border border-green-900'}`}>
-                    {successId === provider.id ? <CheckCircle2 className="w-5 h-5" /> : <Bell className="w-5 h-5" />}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-bold text-green-100 uppercase tracking-tighter text-lg">{provider.name}</span>
-                      <span className={`inline-block px-3 py-0.5 text-[9px] font-black rounded-sm uppercase ${getTypeBadgeClasses(provider.type)}`}>
-                        {provider.type}
-                      </span>
+        <>
+          {/* Provider Configurations zone */}
+          <section className="mb-12">
+            <div className="mb-4 text-[10px] text-green-700 uppercase tracking-widest font-black">
+              PROVIDER CONFIGURATIONS &mdash; Configure shared infrastructure that all users will connect to.
+            </div>
+            <div className="space-y-4">
+              {providerConfigured.map((provider) => (
+                <div key={provider.id} className="bg-black border border-green-900 rounded-sm shadow-2xl relative overflow-hidden">
+                  {updating && successId === provider.id && (
+                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] z-10 flex items-center justify-center">
+                      <Loader2 className="w-8 h-8 animate-spin text-yellow-500" />
                     </div>
-                    <div className="text-[10px] text-green-900 mt-0.5">
-                      Updated {new Date(provider.updated_at).toISOString().split('T')[0]}
-                    </div>
-                  </div>
-                </div>
+                  )}
 
-                <div className="flex items-center gap-4">
-                  {/* Toggle */}
-                  <button
-                    onClick={() => handleToggleEnabled(provider)}
-                    className={`flex items-center gap-2 text-[10px] font-black uppercase transition-all ${provider.enabled ? 'text-green-400' : 'text-green-900'}`}
-                  >
-                    {provider.enabled ? (
-                      <><ToggleRight className="w-8 h-8" /> Enabled</>
-                    ) : (
-                      <><ToggleLeft className="w-8 h-8" /> Disabled</>
-                    )}
-                  </button>
-
-                  {/* Expand config */}
-                  <button
-                    onClick={() => setExpandedId(expandedId === provider.id ? null : provider.id)}
-                    className="text-green-800 hover:text-green-500 transition-colors border border-green-900 rounded-sm p-2"
-                  >
-                    <Settings className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Expandable config section */}
-              {expandedId === provider.id && (
-                <div className="border-t border-green-900 p-6 bg-green-950/5">
-                  <h3 className="text-[10px] text-green-800 font-black uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <ShieldCheck className="w-3 h-3" /> Provider Configuration
-                  </h3>
-                  {provider.provider_config_fields && provider.provider_config_fields.length > 0 ? (
-                    <div className="space-y-4">
-                      {provider.provider_config_fields.map((field) => renderConfigField(provider.id, field))}
-                      <div className="pt-4 border-t border-green-900/50">
-                        <button
-                          onClick={() => handleSaveConfig(provider)}
-                          disabled={updating}
-                          className="bg-green-500 hover:bg-green-400 text-black font-black py-2 px-6 rounded-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase text-xs flex items-center gap-2"
-                        >
-                          {updating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                          {updating ? 'Saving...' : 'Save Configuration'}
-                        </button>
+                  {/* Provider header */}
+                  <div className="p-5 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-sm flex items-center justify-center ${provider.enabled ? 'bg-green-500 text-black shadow-[0_0_15px_rgba(34,197,94,0.4)]' : 'bg-green-900/20 text-green-900 border border-green-900'}`}>
+                        {successId === provider.id ? <CheckCircle2 className="w-5 h-5" /> : <Bell className="w-5 h-5" />}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-bold text-green-100 uppercase tracking-tighter text-lg">{provider.name}</span>
+                          <span className={`inline-block px-3 py-0.5 text-[9px] font-black rounded-sm uppercase ${getTypeBadgeClasses(provider.type)}`}>
+                            {provider.type}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-green-900 mt-0.5">
+                          Updated {new Date(provider.updated_at).toISOString().split('T')[0]}
+                        </div>
                       </div>
                     </div>
-                  ) : (
-                    <p className="text-xs text-green-900 italic">No configuration fields defined for this provider.</p>
+
+                    <div className="flex items-center gap-4">
+                      {/* Toggle */}
+                      <button
+                        onClick={() => handleToggleEnabled(provider)}
+                        className={`flex items-center gap-2 text-[10px] font-black uppercase transition-all ${provider.enabled ? 'text-green-400' : 'text-green-900'}`}
+                      >
+                        {provider.enabled ? (
+                          <><ToggleRight className="w-8 h-8" /> Enabled</>
+                        ) : (
+                          <><ToggleLeft className="w-8 h-8" /> Disabled</>
+                        )}
+                      </button>
+
+                      {/* Expand config */}
+                      <button
+                        onClick={() => setExpandedId(expandedId === provider.id ? null : provider.id)}
+                        className="text-green-800 hover:text-green-500 transition-colors border border-green-900 rounded-sm p-2"
+                      >
+                        <Settings className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Expandable config section */}
+                  {expandedId === provider.id && (
+                    <div className="border-t border-green-900 p-6 bg-green-950/5">
+                      <h3 className="text-[10px] text-green-800 font-black uppercase tracking-widest mb-4 flex items-center gap-2">
+                        <ShieldCheck className="w-3 h-3" /> Provider Configuration
+                      </h3>
+                      {provider.provider_config_fields && provider.provider_config_fields.length > 0 ? (
+                        <div className="space-y-4">
+                          {provider.provider_config_fields.map((field) => renderConfigField(provider.id, field))}
+                          <div className="pt-4 border-t border-green-900/50">
+                            <button
+                              onClick={() => handleSaveConfig(provider)}
+                              disabled={updating}
+                              className="bg-green-500 hover:bg-green-400 text-black font-black py-2 px-6 rounded-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase text-xs flex items-center gap-2"
+                            >
+                              {updating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                              {updating ? 'Saving...' : 'Save Configuration'}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-green-900 italic">No configuration fields defined for this provider.</p>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
+          </section>
+
+          {/* Channel Types zone */}
+          <section>
+            <div className="mb-4 text-[10px] text-green-700 uppercase tracking-widest font-black">
+              CHANNEL TYPES &mdash; No admin-side configuration. Toggle controls whether this destination type is offered to users.
+            </div>
+            <div className="space-y-4">
+              {channelTypeOnly.map((provider) => (
+                <div key={provider.id} className="bg-black border border-green-900 rounded-sm shadow-2xl relative overflow-hidden">
+                  {updating && successId === provider.id && (
+                    <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] z-10 flex items-center justify-center">
+                      <Loader2 className="w-8 h-8 animate-spin text-yellow-500" />
+                    </div>
+                  )}
+
+                  <div className="p-5 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-sm flex items-center justify-center ${provider.enabled ? 'bg-green-500 text-black shadow-[0_0_15px_rgba(34,197,94,0.4)]' : 'bg-green-900/20 text-green-900 border border-green-900'}`}>
+                        {successId === provider.id ? <CheckCircle2 className="w-5 h-5" /> : <Bell className="w-5 h-5" />}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-bold text-green-100 uppercase tracking-tighter text-lg">{provider.name}</span>
+                          <span className={`inline-block px-3 py-0.5 text-[9px] font-black rounded-sm uppercase ${getTypeBadgeClasses(provider.type)}`}>
+                            {provider.type}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-green-900 mt-0.5">
+                          Updated {new Date(provider.updated_at).toISOString().split('T')[0]}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <button
+                        onClick={() => handleToggleEnabled(provider)}
+                        className={`flex items-center gap-2 text-[10px] font-black uppercase transition-all ${provider.enabled ? 'text-green-400' : 'text-green-900'}`}
+                      >
+                        {provider.enabled ? (
+                          <><ToggleRight className="w-8 h-8" /> Enabled</>
+                        ) : (
+                          <><ToggleLeft className="w-8 h-8" /> Disabled</>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-green-900 px-5 py-4 bg-green-950/5">
+                    <p className="text-xs text-green-700">
+                      This provider type has no admin-side configuration. Users connect their own
+                      destination on My Notifications. Required user fields:{' '}
+                      <strong className="text-green-400">
+                        {(provider.user_config_fields ?? []).map((f) => f.label).join(', ') || 'None'}
+                      </strong>.
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
       )}
     </div>
   );
