@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useGetAdminProvidersQuery, useUpdateProviderMutation, useSeedProvidersMutation } from '@/lib/features/apiSlice';
-import { Bell, Loader2, AlertCircle, CheckCircle2, Settings, Save, Eye, EyeOff, ToggleLeft, ToggleRight, Plus, ShieldCheck } from 'lucide-react';
+import { useGetAdminProvidersQuery, useUpdateProviderMutation, useSeedProvidersMutation, useTestProviderConfigMutation } from '@/lib/features/apiSlice';
+import { Bell, Loader2, AlertCircle, CheckCircle2, Settings, Save, Eye, EyeOff, ToggleLeft, ToggleRight, Plus, ShieldCheck, Send } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/lib/store';
 import { useRouter } from 'next/navigation';
@@ -31,6 +31,22 @@ export default function AdminNotificationsPage() {
   const [showPasswords, setShowPasswords] = useState<Record<string, boolean>>({});
   const [successId, setSuccessId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [testingProvider, setTestingProvider] = useState<NotificationProvider | null>(null);
+  const [testUserConfig, setTestUserConfig] = useState<Record<string, unknown>>({});
+  const [testResult, setTestResult] = useState<
+    { kind: 'success' } | { kind: 'error'; message: string } | null
+  >(null);
+  const [testProviderConfig, { isLoading: testing }] = useTestProviderConfigMutation();
+
+  const openTestModal = (provider: NotificationProvider) => {
+    const saved = typeof window !== 'undefined'
+      ? localStorage.getItem(`secra:test:provider:${provider.type}`)
+      : null;
+    setTestUserConfig(saved ? JSON.parse(saved) : {});
+    setTestResult(null);
+    setTestingProvider(provider);
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -308,6 +324,16 @@ export default function AdminNotificationsPage() {
                         )}
                       </button>
 
+                      {/* Test config */}
+                      <button
+                        onClick={() => openTestModal(provider)}
+                        disabled={status !== 'configured'}
+                        title={status !== 'configured' ? 'Save valid config first' : 'Send a test message'}
+                        className="text-green-800 hover:text-green-500 transition-colors border border-green-900 rounded-sm p-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-green-800"
+                      >
+                        <Send className="w-4 h-4" />
+                      </button>
+
                       {/* Expand config */}
                       <button
                         onClick={() => setExpandedId(expandedId === provider.id ? null : provider.id)}
@@ -409,6 +435,86 @@ export default function AdminNotificationsPage() {
             </div>
           </section>
         </>
+      )}
+
+      {testingProvider && (
+        <div
+          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-6"
+          onClick={() => setTestingProvider(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-black border border-green-500 max-w-lg w-full p-6 font-mono"
+          >
+            <h3 className="text-sm font-black uppercase mb-4 text-green-400">
+              Test {testingProvider.name}
+            </h3>
+
+            {testingProvider.type === 'email' && (testingProvider.user_config_fields ?? []).length === 0 ? (
+              <p className="text-xs text-green-700 mb-4">
+                The test message will be sent to your admin account email.
+              </p>
+            ) : (
+              <div className="space-y-3 mb-4">
+                {(testingProvider.user_config_fields ?? []).map((field) => (
+                  <div key={field.key}>
+                    <label className="block text-[10px] text-green-800 uppercase font-black mb-2">
+                      {field.label} {field.required && <span className="text-red-500">*</span>}
+                    </label>
+                    <input
+                      type={field.type === 'password' ? 'password' : 'text'}
+                      placeholder={field.placeholder}
+                      value={String(testUserConfig[field.key] ?? '')}
+                      onChange={(e) =>
+                        setTestUserConfig((prev) => ({ ...prev, [field.key]: e.target.value }))
+                      }
+                      className="w-full bg-black border border-green-900 rounded-sm px-4 py-2 text-sm text-green-100 outline-none focus:border-green-500"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {testResult?.kind === 'error' && (
+              <div className="text-xs text-red-400 mb-4 border border-red-900 px-3 py-2">
+                {testResult.message}
+              </div>
+            )}
+            {testResult?.kind === 'success' && (
+              <div className="text-xs text-green-400 mb-4">✓ Test sent successfully</div>
+            )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={async () => {
+                  try {
+                    await testProviderConfig({
+                      providerId: testingProvider.id,
+                      userConfig: testUserConfig,
+                    }).unwrap();
+                    localStorage.setItem(
+                      `secra:test:provider:${testingProvider.type}`,
+                      JSON.stringify(testUserConfig)
+                    );
+                    setTestResult({ kind: 'success' });
+                  } catch (err: any) {
+                    setTestResult({ kind: 'error', message: err.data?.error || 'Test failed' });
+                  }
+                }}
+                disabled={testing}
+                className="bg-green-500 hover:bg-green-400 text-black font-black py-2 px-6 rounded-sm transition-all disabled:opacity-50 uppercase text-xs"
+              >
+                {testing ? 'Sending…' : 'Send Test'}
+              </button>
+              <button
+                onClick={() => setTestingProvider(null)}
+                className="border border-green-900 text-green-800 hover:text-green-500 font-black py-2 px-6 rounded-sm transition-all uppercase text-xs"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
