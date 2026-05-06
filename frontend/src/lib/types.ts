@@ -135,12 +135,21 @@ export interface ApiError {
   error: string;
 }
 
+export interface FieldOption {
+  value: string;
+  label: string;
+}
+
 export interface ConfigField {
   key: string;
   label: string;
-  type: string; // "text" | "password" | "number" | "url"
+  type: string; // "text" | "password" | "number" | "url" | "select"
   required: boolean;
   placeholder: string;
+  description?: string;
+  help_url?: string;
+  options?: FieldOption[];
+  pattern?: string;
 }
 
 export interface NotificationProvider {
