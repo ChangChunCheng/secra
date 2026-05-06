@@ -29,7 +29,7 @@ func (d *Dispatcher) SendToUser(ctx context.Context, userID string, subject, bod
 	err := d.db.NewSelect().
 		Model(&channels).
 		Relation("Provider").
-		Where("nc.user_id = ? AND nc.enabled = true", userID).
+		Where("notification_channel.user_id = ? AND notification_channel.enabled = true", userID).
 		Scan(ctx)
 	if err != nil {
 		log.Printf("dispatcher: failed to query channels for user %s: %v", userID, err)

@@ -2,6 +2,7 @@ package web
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -244,10 +245,11 @@ func (h *handler) apiUserChannels(w http.ResponseWriter, r *http.Request) {
 		err := h.db.NewSelect().
 			Model(&channels).
 			Relation("Provider").
-			Where("nc.user_id = ?", u.ID).
-			Order("nc.created_at ASC").
+			Where("notification_channel.user_id = ?", u.ID).
+			Order("notification_channel.created_at ASC").
 			Scan(r.Context())
 		if err != nil {
+			log.Printf("notification_handlers: failed to fetch channels for user %s: %v", u.ID, err)
 			h.respondError(w, 500, "Failed to fetch channels")
 			return
 		}
@@ -332,7 +334,7 @@ func (h *handler) apiUserChannelUpdate(w http.ResponseWriter, r *http.Request) {
 	err := h.db.NewSelect().
 		Model(&channel).
 		Relation("Provider").
-		Where("nc.id = ? AND nc.user_id = ?", id, u.ID).
+		Where("notification_channel.id = ? AND notification_channel.user_id = ?", id, u.ID).
 		Scan(r.Context())
 	if err != nil {
 		h.respondError(w, 404, "Channel not found")
@@ -428,7 +430,7 @@ func (h *handler) apiTestChannel(w http.ResponseWriter, r *http.Request) {
 	err := h.db.NewSelect().
 		Model(&channel).
 		Relation("Provider").
-		Where("nc.id = ? AND nc.user_id = ?", req.ChannelID, u.ID).
+		Where("notification_channel.id = ? AND notification_channel.user_id = ?", req.ChannelID, u.ID).
 		Scan(r.Context())
 	if err != nil {
 		h.respondError(w, 404, "Channel not found")
