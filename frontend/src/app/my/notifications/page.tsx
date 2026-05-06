@@ -127,9 +127,21 @@ export default function MyNotificationsPage() {
     const passwordKey = `${prefix}-${field.key}`;
     return (
       <div key={field.key}>
-        <label className="block text-[10px] text-green-800 uppercase font-black mb-2">
-          {field.label} {field.required && <span className="text-red-500">*</span>}
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-[10px] text-green-800 uppercase font-black">
+            {field.label} {field.required && <span className="text-red-500">*</span>}
+          </label>
+          {field.help_url && (
+            <a
+              href={field.help_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] text-green-700 hover:text-green-400 transition-colors uppercase"
+            >
+              → How to get this
+            </a>
+          )}
+        </div>
         {field.type === 'password' ? (
           <div className="relative">
             <input
@@ -147,6 +159,17 @@ export default function MyNotificationsPage() {
               {showPasswords[passwordKey] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
+        ) : field.type === 'select' ? (
+          <select
+            value={String(value ?? '')}
+            onChange={(e) => onChange(field.key, e.target.value)}
+            className="w-full bg-black border border-green-900 rounded-sm px-4 py-2 text-sm text-green-100 outline-none focus:border-green-500"
+          >
+            <option value="">— select —</option>
+            {(field.options ?? []).map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
         ) : (
           <input
             type={field.type}
@@ -155,6 +178,9 @@ export default function MyNotificationsPage() {
             onChange={(e) => onChange(field.key, field.type === 'number' ? Number(e.target.value) : e.target.value)}
             className="w-full bg-black border border-green-900 rounded-sm px-4 py-2 text-sm text-green-100 outline-none focus:border-green-500"
           />
+        )}
+        {field.description && (
+          <p className="text-[10px] text-green-900 mt-1 leading-relaxed">{field.description}</p>
         )}
       </div>
     );
@@ -397,9 +423,21 @@ export default function MyNotificationsPage() {
                 {connectProviderId === provider.id && (
                   <div className="border-t border-green-900 p-5 bg-green-950/5">
                     <h3 className="text-[10px] text-green-800 font-black uppercase tracking-widest mb-4">Configure Connection</h3>
-                    {provider.user_config_fields && provider.user_config_fields.length > 0 ? (
+                    {(provider.user_config_fields ?? []).length === 0 ? (
+                      provider.type === 'email' && user ? (
+                        <div className="border border-green-900/50 bg-green-950/10 p-3 mb-4 text-[11px] text-green-600 leading-relaxed">
+                          <span className="font-black uppercase text-green-400">📧 Notifications go to your account email:</span>
+                          <br />
+                          <span className="text-green-300 font-mono">{user.email}</span>
+                          <br />
+                          <span className="text-green-700">Update your email in Profile to change this.</span>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-green-900 italic mb-4">No additional configuration needed.</p>
+                      )
+                    ) : (
                       <div className="space-y-4">
-                        {provider.user_config_fields.map((field) =>
+                        {provider.user_config_fields!.map((field) =>
                           renderConfigField(
                             field,
                             newChannelConfig[field.key],
@@ -408,8 +446,6 @@ export default function MyNotificationsPage() {
                           )
                         )}
                       </div>
-                    ) : (
-                      <p className="text-xs text-green-900 italic mb-4">No additional configuration needed.</p>
                     )}
                     <div className="pt-4 mt-4 border-t border-green-900/50 flex gap-3">
                       <button
