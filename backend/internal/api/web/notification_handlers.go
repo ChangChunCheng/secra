@@ -573,7 +573,12 @@ func (h *handler) apiAdminProviderTest(w http.ResponseWriter, r *http.Request) {
 		Subject:        "SECRA Admin Test",
 		Body:           body,
 	}); err != nil {
-		h.respondError(w, 500, "Test failed: "+err.Error())
+		// Full error (which can include URLs containing bot tokens for
+		// telegram/line) goes to server logs only. Client gets a sanitized
+		// message — preserves the notifier's own message but strips the
+		// token-bearing URL substring if present.
+		log.Printf("admin test failed for provider %s (%s): %v", provider.ID, provider.Type, err)
+		h.respondError(w, 500, "Test failed: "+sanitizeNotifierError(err))
 		return
 	}
 
@@ -588,4 +593,21 @@ func (h *handler) routeAdminProviderEndpoints(w http.ResponseWriter, r *http.Req
 		return
 	}
 	h.apiAdminProviderUpdate(w, r)
+}
+
+// sanitizeNotifierError removes URLs that may carry secrets (e.g., the bot
+// token in Telegram's API URL) before returning an error message to the
+// client. Anything matching `https://...` (whitespace-bounded) is replaced
+// with `<provider-url>`.
+func sanitizeNotifierError(err error) string {
+	if err == nil {
+		return ""
+	}
+	parts := strings.Fields(err.Error())
+	for i, p := range parts {
+		if strings.HasPrefix(p, "https://") || strings.HasPrefix(p, "http://") {
+			parts[i] = "<provider-url>"
+		}
+	}
+	return strings.Join(parts, " ")
 }
