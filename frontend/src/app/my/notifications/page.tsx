@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/lib/store';
 import { useRouter } from 'next/navigation';
 import type { NotificationProvider, NotificationChannel, ConfigField } from '@/lib/types';
+import { maskWebhookURL } from '@/lib/utils';
 
 export default function MyNotificationsPage() {
   const [mounted, setMounted] = useState(false);
@@ -202,14 +203,33 @@ export default function MyNotificationsPage() {
     }
   };
 
+  const SECRET_KEYS = new Set([
+    'webhook_url',
+    'url',
+    'secret_value',
+    'channel_access_token',
+    'bot_token',
+  ]);
+
   const getConfigSummary = (config: Record<string, unknown>) => {
-    const entries = Object.entries(config).filter(([, v]) => v !== '' && v !== null && v !== undefined);
+    const entries = Object.entries(config).filter(
+      ([, v]) => v !== '' && v !== null && v !== undefined
+    );
     if (entries.length === 0) return 'No configuration';
-    return entries.map(([k, v]) => {
-      const val = String(v);
-      if (val.length > 30) return `${k}: ${val.substring(0, 27)}...`;
-      return `${k}: ${val}`;
-    }).join(', ');
+    return entries
+      .map(([k, v]) => {
+        const raw = String(v);
+        let display: string;
+        if (SECRET_KEYS.has(k)) {
+          display = raw.startsWith('http') ? maskWebhookURL(raw) : '***';
+        } else if (raw.length > 30) {
+          display = `${raw.slice(0, 27)}...`;
+        } else {
+          display = raw;
+        }
+        return `${k}: ${display}`;
+      })
+      .join(', ');
   };
 
   if (!mounted || userLoading) return (
@@ -276,7 +296,9 @@ export default function MyNotificationsPage() {
                           )}
                         </div>
                         <div className="text-[10px] text-green-900 mt-0.5 max-w-md truncate">
-                          {getConfigSummary(channel.config)}
+                          {channel.provider?.type === 'email' && user
+                            ? `→ ${user.email}`
+                            : getConfigSummary(channel.config)}
                         </div>
                       </div>
                     </div>
