@@ -23,7 +23,7 @@ import (
 
 var v1Nvd = &cobra.Command{
 	Use:   "v1",
-	Short: "Import CVEs from NVD feeds (v1.1)",
+	Short: "Import CVEs from NVD feeds (v1.1) — full historical backfill from year 2002 to present",
 	Run: func(cmd *cobra.Command, args []string) {
 		cfg = config.Load()
 		db = storage.NewDB(cfg.PostgresDSN, false)

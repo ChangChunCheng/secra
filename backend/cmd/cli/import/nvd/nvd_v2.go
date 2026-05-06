@@ -18,15 +18,15 @@ var (
 )
 
 func init() {
-	v2Nvd.Flags().StringVar(&startDate, "start", "", "Start date (YYYY-MM-DD) [required]")
-	v2Nvd.Flags().StringVar(&endDate, "end", "", "End date (YYYY-MM-DD)")
+	v2Nvd.Flags().StringVar(&startDate, "start", "", "Start date (YYYY-MM-DD) [required]. NVD CVE data is available from 1999-01-01 onward.")
+	v2Nvd.Flags().StringVar(&endDate, "end", "", "End date (YYYY-MM-DD), defaults to today")
 	v2Nvd.Flags().BoolVarP(&force, "force", "f", false, "Force re-import even if data exists for the date")
 	v2Nvd.MarkFlagRequired("start")
 }
 
 var v2Nvd = &cobra.Command{
 	Use:   "v2",
-	Short: "Import CVEs from NVD API v2 with smart interval merging",
+	Short: "Import CVEs from NVD API v2 with smart interval merging (earliest available: 1999-01-01)",
 	Run: func(cmd *cobra.Command, args []string) {
 		start, err := time.Parse(time.DateOnly, startDate)
 		if err != nil {

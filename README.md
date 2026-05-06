@@ -181,7 +181,17 @@ docker compose exec server secra user update-role \
 
 ### Manual NVD Data Import
 
-Import CVE data from the National Vulnerability Database:
+Import CVE data from the National Vulnerability Database.
+
+**📅 Data Availability:**
+- **NVD API v2** (`import nvd v2`): CVE records available from **1999-01-01** onward.
+- **NVD JSON Feeds v1.1** (`import nvd v1`): yearly feeds from **2002** to present (no date flags — imports the full range in one command).
+
+**Full Historical Backfill (recommended for new environments):**
+```bash
+# Bulk-load all historical CVEs from 2002 onward via yearly feeds (fastest)
+docker compose exec server secra import nvd v1
+```
 
 **Import Recent CVEs (recommended for testing):**
 ```bash
@@ -198,13 +208,12 @@ docker compose exec server secra import nvd v2 \
   --end 2023-12-31
 ```
 
-**Parameters:**
-- `--start`: Start date in YYYY-MM-DD format (required)
+**Parameters (`v2` only):**
+- `--start`: Start date in YYYY-MM-DD format (required, earliest accepted: `1999-01-01`)
 - `--end`: End date in YYYY-MM-DD format (optional, defaults to today)
 - `-f, --force`: Force re-import even if data exists
-- `--apikey`: NVD API key for higher rate limits (optional)
 
-**Note:** Without an API key, imports are rate-limited by NVD. Request a free API key at: https://nvd.nist.gov/developers/request-an-api-key
+**Note:** Without an API key, `v2` imports are rate-limited by NVD. Request a free API key at: https://nvd.nist.gov/developers/request-an-api-key
 
 ### Automated CVE Import Scheduler
 
