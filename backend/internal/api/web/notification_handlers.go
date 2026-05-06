@@ -212,15 +212,22 @@ func (h *handler) apiAvailableProviders(w http.ResponseWriter, r *http.Request) 
 
 	result := make([]providerResponse, 0, len(providers))
 	for _, p := range providers {
+		n, err := h.registry.Get(p.Type)
+		if err != nil {
+			continue
+		}
+		if err := n.ValidateProviderConfig(p.Config); err != nil {
+			// Provider is enabled but admin hasn't completed required config.
+			// Hide from users so they don't connect to a broken channel.
+			continue
+		}
 		pr := providerResponse{
 			ID:   p.ID,
 			Type: p.Type,
 			Name: p.Name,
 		}
-		if n, err := h.registry.Get(p.Type); err == nil {
-			if cd, ok := n.(notifier.ConfigDescriber); ok {
-				pr.UserConfigFields = cd.UserConfigFields()
-			}
+		if cd, ok := n.(notifier.ConfigDescriber); ok {
+			pr.UserConfigFields = cd.UserConfigFields()
 		}
 		result = append(result, pr)
 	}
