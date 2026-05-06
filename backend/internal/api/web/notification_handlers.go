@@ -487,3 +487,105 @@ func (h *handler) apiTestChannel(w http.ResponseWriter, r *http.Request) {
 
 	h.respondJSON(w, 200, map[string]string{"status": "ok"})
 }
+
+// apiAdminProviderTest validates the provider config and a temporary user
+// config supplied by the admin, then sends a single test message via the
+// notifier. Result is NOT written to notification_logs (admin debug only).
+func (h *handler) apiAdminProviderTest(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		h.respondError(w, 405, "Method not allowed")
+		return
+	}
+
+	u, ok := h.getUserFromSession(r)
+	if !ok || u.Role != "admin" {
+		h.respondError(w, 403, "Forbidden")
+		return
+	}
+
+	// Path: /api/v1/admin/notification-providers/{id}/test
+	rest := strings.TrimPrefix(r.URL.Path, "/api/v1/admin/notification-providers/")
+	id := strings.TrimSuffix(rest, "/test")
+	if id == "" || id == rest {
+		h.respondError(w, 400, "Provider ID is required")
+		return
+	}
+
+	var req struct {
+		UserConfig  json.RawMessage `json:"user_config"`
+		TestMessage string          `json:"test_message"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		h.respondError(w, 400, "Invalid request body")
+		return
+	}
+
+	var provider model.NotificationProvider
+	if err := h.db.NewSelect().Model(&provider).
+		Where("id = ?", id).
+		Scan(r.Context()); err != nil {
+		h.respondError(w, 404, "Provider not found")
+		return
+	}
+
+	n, err := h.registry.Get(provider.Type)
+	if err != nil {
+		h.respondError(w, 500, "Notifier not available for provider type: "+provider.Type)
+		return
+	}
+
+	if err := n.ValidateProviderConfig(provider.Config); err != nil {
+		h.respondError(w, 400, "Provider config invalid: "+err.Error())
+		return
+	}
+
+	userConfig := req.UserConfig
+	if provider.Type == "email" && len(userConfig) == 0 {
+		// Default email test recipient: the admin's own email.
+		var admin model.User
+		if err := h.db.NewSelect().Model(&admin).
+			Column("email").
+			Where("id = ?", u.ID).
+			Scan(r.Context()); err != nil {
+			h.respondError(w, 500, "Failed to load admin email: "+err.Error())
+			return
+		}
+		userConfig, err = notifier.BuildEmailUserConfigJSON(admin.Email)
+		if err != nil {
+			h.respondError(w, 500, "Failed to build email config: "+err.Error())
+			return
+		}
+	}
+
+	if err := n.ValidateUserConfig(userConfig); err != nil {
+		h.respondError(w, 400, "User config invalid: "+err.Error())
+		return
+	}
+
+	body := req.TestMessage
+	if body == "" {
+		body = "This is a test notification from SECRA admin."
+	}
+
+	if err := n.Send(r.Context(), notifier.SendOptions{
+		ProviderConfig: provider.Config,
+		UserConfig:     userConfig,
+		Subject:        "SECRA Admin Test",
+		Body:           body,
+	}); err != nil {
+		h.respondError(w, 500, "Test failed: "+err.Error())
+		return
+	}
+
+	h.respondJSON(w, 200, map[string]string{"status": "ok"})
+}
+
+// routeAdminProviderEndpoints multiplexes POST /{id}/test to apiAdminProviderTest
+// and falls through to apiAdminProviderUpdate for everything else.
+func (h *handler) routeAdminProviderEndpoints(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/test") {
+		h.apiAdminProviderTest(w, r)
+		return
+	}
+	h.apiAdminProviderUpdate(w, r)
+}

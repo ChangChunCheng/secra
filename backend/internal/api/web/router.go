@@ -55,7 +55,7 @@ func RegisterRoutes(mux *http.ServeMux, db *bun.DB, userSvc service.UserServicer
 	// Admin - Notification Providers
 	mux.HandleFunc(p+"/admin/notification-providers", h.enableCORS(h.apiAdminProviders))
 	mux.HandleFunc(p+"/admin/notification-providers/seed", h.enableCORS(h.apiAdminProviderSeed))
-	mux.HandleFunc(p+"/admin/notification-providers/", h.enableCORS(h.apiAdminProviderUpdate))
+	mux.HandleFunc(p+"/admin/notification-providers/", h.enableCORS(h.routeAdminProviderEndpoints))
 
 	// User - Notification Channels
 	mux.HandleFunc(p+"/notification-providers", h.enableCORS(h.apiAvailableProviders))
