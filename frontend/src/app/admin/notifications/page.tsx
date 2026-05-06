@@ -7,6 +7,16 @@ import { RootState } from '@/lib/store';
 import { useRouter } from 'next/navigation';
 import type { NotificationProvider, ConfigField } from '@/lib/types';
 
+function providerStatus(p: NotificationProvider): 'configured' | 'incomplete' | 'hidden' {
+  if (!p.enabled) return 'hidden';
+  const fields = p.provider_config_fields ?? [];
+  const cfg = (p.config ?? {}) as Record<string, unknown>;
+  const incomplete = fields.some(
+    (f) => f.required && (cfg[f.key] === undefined || cfg[f.key] === '' || cfg[f.key] === null)
+  );
+  return incomplete ? 'incomplete' : 'configured';
+}
+
 export default function AdminNotificationsPage() {
   const [mounted, setMounted] = useState(false);
   const { user: currentUser, isAuthenticated } = useSelector((state: RootState) => state.auth);
@@ -43,6 +53,12 @@ export default function AdminNotificationsPage() {
   }, [providers]);
 
   const handleToggleEnabled = async (provider: NotificationProvider) => {
+    // Going from disabled -> enabled: block if required fields missing.
+    if (!provider.enabled && providerStatus({ ...provider, enabled: true }) === 'incomplete') {
+      setErrorMsg('Configure required fields first');
+      setTimeout(() => setErrorMsg(null), 3000);
+      return;
+    }
     try {
       await updateProvider({ id: provider.id, enabled: !provider.enabled }).unwrap();
       setSuccessId(provider.id);
@@ -235,7 +251,9 @@ export default function AdminNotificationsPage() {
               PROVIDER CONFIGURATIONS &mdash; Configure shared infrastructure that all users will connect to.
             </div>
             <div className="space-y-4">
-              {providerConfigured.map((provider) => (
+              {providerConfigured.map((provider) => {
+                const status = providerStatus(provider);
+                return (
                 <div key={provider.id} className="bg-black border border-green-900 rounded-sm shadow-2xl relative overflow-hidden">
                   {updating && successId === provider.id && (
                     <div className="absolute inset-0 bg-black/40 backdrop-blur-[1px] z-10 flex items-center justify-center">
@@ -255,6 +273,21 @@ export default function AdminNotificationsPage() {
                           <span className={`inline-block px-3 py-0.5 text-[9px] font-black rounded-sm uppercase ${getTypeBadgeClasses(provider.type)}`}>
                             {provider.type}
                           </span>
+                          {status === 'configured' && (
+                            <span className="inline-block px-2 py-0.5 text-[9px] font-black rounded-sm uppercase bg-green-900/30 text-green-400 border border-green-900">
+                              🟢 Configured
+                            </span>
+                          )}
+                          {status === 'incomplete' && (
+                            <span className="inline-block px-2 py-0.5 text-[9px] font-black rounded-sm uppercase bg-yellow-900/30 text-yellow-400 border border-yellow-900">
+                              🟡 Incomplete
+                            </span>
+                          )}
+                          {status === 'hidden' && (
+                            <span className="inline-block px-2 py-0.5 text-[9px] font-black rounded-sm uppercase bg-gray-900/30 text-gray-400 border border-gray-700">
+                              ⚪ Hidden
+                            </span>
+                          )}
                         </div>
                         <div className="text-[10px] text-green-900 mt-0.5">
                           Updated {new Date(provider.updated_at).toISOString().split('T')[0]}
@@ -311,7 +344,8 @@ export default function AdminNotificationsPage() {
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 
