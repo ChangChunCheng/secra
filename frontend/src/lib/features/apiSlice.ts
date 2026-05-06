@@ -121,6 +121,16 @@ export const apiSlice = createApi({
     testChannel: builder.mutation<{ status: string }, string>({
       query: (channelId) => ({ url: '/notification-channels/test', method: 'POST', body: { channel_id: channelId } }),
     }),
+    testProviderConfig: builder.mutation<
+      { status: string },
+      { providerId: string; userConfig: Record<string, unknown>; testMessage?: string }
+    >({
+      query: ({ providerId, userConfig, testMessage }) => ({
+        url: `/admin/notification-providers/${providerId}/test`,
+        method: 'POST',
+        body: { user_config: userConfig, test_message: testMessage ?? '' },
+      }),
+    }),
   }),
 });
 
@@ -148,4 +158,5 @@ export const {
   useUpdateChannelMutation,
   useDeleteChannelMutation,
   useTestChannelMutation,
+  useTestProviderConfigMutation,
 } = apiSlice;
