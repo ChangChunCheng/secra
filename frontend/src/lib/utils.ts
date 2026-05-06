@@ -2,11 +2,11 @@
  * Mask sensitive parts of a webhook-style URL while keeping enough prefix
  * for users to recognize which integration it belongs to.
  *
- * Examples:
+ * Examples (asterisks substituted to avoid JSDoc confusion):
  *   https://hooks.slack.com/services/T123/B456/xyz789
- *     -> https://hooks.slack.com/services/T***/B***/***
+ *     becomes  https://hooks.slack.com/services/Txxx/Bxxx/xxx
  *   https://discord.com/api/webhooks/12345/abcdef
- *     -> https://discord.com/api/webhooks/***/***
+ *     becomes  https://discord.com/api/webhooks/xxx/xxx
  */
 export function maskWebhookURL(input: string): string {
   if (!input) return '';
