@@ -3,6 +3,7 @@ package notifier
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"sort"
 	"testing"
 
@@ -206,7 +207,7 @@ func TestMockNotifierRecordsCalls(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestMockNotifierCustomSendFunc(t *testing.T) {
-	errWant := json.Unmarshal([]byte("bad"), nil) // any non-nil error
+	errWant := errors.New("custom send failure")
 	mock := newMockNotifier("test")
 	mock.sendFunc = func(_ context.Context, _ SendOptions) error {
 		return errWant
