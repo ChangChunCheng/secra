@@ -30,25 +30,19 @@ func (l *LINENotifier) Type() string { return "line" }
 
 func (l *LINENotifier) ProviderConfigFields() []ConfigField {
 	return []ConfigField{
-		{
-			Key:         "channel_access_token",
-			Label:       "Channel Access Token",
-			Type:        "password",
-			Required:    true,
-			Placeholder: "",
-		},
+		{Key: "channel_access_token", Label: "Channel Access Token",
+			Type: "password", Required: true,
+			Description: "Long-lived channel access token from LINE Developers Console.",
+			HelpURL:     "https://developers.line.biz/console/"},
 	}
 }
 
 func (l *LINENotifier) UserConfigFields() []ConfigField {
 	return []ConfigField{
-		{
-			Key:         "user_id",
-			Label:       "User ID",
-			Type:        "text",
-			Required:    true,
+		{Key: "user_id", Label: "User ID", Type: "text", Required: true,
 			Placeholder: "U1234567890abcdef...",
-		},
+			Description: "Your LINE user ID (starts with U). " +
+				"Send a message to your bot once, then check the webhook event for your userId."},
 	}
 }
 

@@ -27,13 +27,11 @@ func (d *DiscordNotifier) ProviderConfigFields() []ConfigField { return nil }
 
 func (d *DiscordNotifier) UserConfigFields() []ConfigField {
 	return []ConfigField{
-		{
-			Key:         "webhook_url",
-			Label:       "Webhook URL",
-			Type:        "url",
-			Required:    true,
+		{Key: "webhook_url", Label: "Webhook URL", Type: "url", Required: true,
 			Placeholder: "https://discord.com/api/webhooks/...",
-		},
+			Description: "Server Settings → Integrations → Webhooks → New Webhook → Copy URL.",
+			HelpURL:     "https://support.discord.com/hc/en-us/articles/228383668",
+			Pattern:     `^https://discord(app)?\.com/api/webhooks/.+`},
 	}
 }
 

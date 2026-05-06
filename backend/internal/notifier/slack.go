@@ -32,7 +32,11 @@ func (s *SlackNotifier) ProviderConfigFields() []ConfigField {
 
 func (s *SlackNotifier) UserConfigFields() []ConfigField {
 	return []ConfigField{
-		{Key: "webhook_url", Label: "Slack Webhook URL", Type: "url", Required: true, Placeholder: "https://hooks.slack.com/services/T.../B.../xxx"},
+		{Key: "webhook_url", Label: "Slack Webhook URL", Type: "url", Required: true,
+			Placeholder: "https://hooks.slack.com/services/T.../B.../xxx",
+			Description: "Create an Incoming Webhook in your Slack workspace and paste the URL here.",
+			HelpURL:     "https://api.slack.com/messaging/webhooks",
+			Pattern:     `^https://hooks\.slack\.com/services/.+`},
 	}
 }
 

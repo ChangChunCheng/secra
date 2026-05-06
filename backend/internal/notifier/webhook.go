@@ -42,9 +42,13 @@ func (w *WebhookNotifier) ProviderConfigFields() []ConfigField {
 
 func (w *WebhookNotifier) UserConfigFields() []ConfigField {
 	return []ConfigField{
-		{Key: "url", Label: "Webhook URL", Type: "url", Required: true},
-		{Key: "secret_header", Label: "Secret Header", Type: "text", Required: false},
-		{Key: "secret_value", Label: "Secret Value", Type: "password", Required: false},
+		{Key: "url", Label: "Webhook URL", Type: "url", Required: true,
+			Description: "Endpoint that will receive a POST with subject, body, and matching CVEs."},
+		{Key: "secret_header", Label: "Secret Header Name", Type: "text", Required: false,
+			Placeholder: "X-Webhook-Secret",
+			Description: "Optional. If both header and value are set, this header is sent on every call."},
+		{Key: "secret_value", Label: "Secret Header Value", Type: "password", Required: false,
+			Description: "Optional. Stored encrypted alongside the header name."},
 	}
 }
 

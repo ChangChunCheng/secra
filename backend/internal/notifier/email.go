@@ -33,12 +33,26 @@ func (e *EmailNotifier) Type() string { return "email" }
 
 func (e *EmailNotifier) ProviderConfigFields() []ConfigField {
 	return []ConfigField{
-		{Key: "host", Label: "SMTP Host", Type: "text", Required: true},
-		{Key: "port", Label: "SMTP Port", Type: "number", Required: true},
-		{Key: "user", Label: "Username", Type: "text", Required: true},
-		{Key: "password", Label: "Password", Type: "password", Required: true},
-		{Key: "from", Label: "From Address", Type: "text", Required: true},
-		{Key: "encryption", Label: "Encryption", Type: "text", Required: true, Placeholder: "STARTTLS"},
+		{Key: "host", Label: "SMTP Host", Type: "text", Required: true,
+			Placeholder: "smtp.gmail.com",
+			Description: "Hostname of your outgoing SMTP server."},
+		{Key: "port", Label: "SMTP Port", Type: "number", Required: true,
+			Placeholder: "587",
+			Description: "Common: 587 (STARTTLS), 465 (SSL/TLS), 25 (NONE)."},
+		{Key: "user", Label: "Username", Type: "text", Required: true,
+			Description: "SMTP login username — usually the From address."},
+		{Key: "password", Label: "Password", Type: "password", Required: true,
+			Description: "App password recommended; do not use your main account password."},
+		{Key: "from", Label: "From Address", Type: "text", Required: true,
+			Placeholder: "noreply@example.com",
+			Description: "Email address users will see in the From header."},
+		{Key: "encryption", Label: "Encryption", Type: "select", Required: true,
+			Description: "Transport encryption mode for the SMTP connection.",
+			Options: []FieldOption{
+				{Value: "STARTTLS", Label: "STARTTLS (recommended, port 587)"},
+				{Value: "SSL", Label: "SSL/TLS (port 465)"},
+				{Value: "NONE", Label: "None (insecure, plaintext)"},
+			}},
 	}
 }
 

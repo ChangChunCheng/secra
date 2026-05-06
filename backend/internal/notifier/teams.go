@@ -26,13 +26,10 @@ func (t *TeamsNotifier) ProviderConfigFields() []ConfigField { return nil }
 
 func (t *TeamsNotifier) UserConfigFields() []ConfigField {
 	return []ConfigField{
-		{
-			Key:         "webhook_url",
-			Label:       "Webhook URL",
-			Type:        "url",
-			Required:    true,
+		{Key: "webhook_url", Label: "Webhook URL", Type: "url", Required: true,
 			Placeholder: "https://outlook.office.com/webhook/...",
-		},
+			Description: "Channel → ⋯ → Connectors → Incoming Webhook → Configure → Copy URL.",
+			HelpURL:     "https://learn.microsoft.com/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook"},
 	}
 }
 

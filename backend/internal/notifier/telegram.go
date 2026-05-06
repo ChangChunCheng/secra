@@ -30,25 +30,19 @@ func (t *TelegramNotifier) Type() string { return "telegram" }
 
 func (t *TelegramNotifier) ProviderConfigFields() []ConfigField {
 	return []ConfigField{
-		{
-			Key:         "bot_token",
-			Label:       "Bot Token",
-			Type:        "password",
-			Required:    true,
+		{Key: "bot_token", Label: "Bot Token", Type: "password", Required: true,
 			Placeholder: "123456:ABC-DEF...",
-		},
+			Description: "Token from @BotFather. Create a bot first if you don't have one.",
+			HelpURL:     "https://core.telegram.org/bots#how-do-i-create-a-bot"},
 	}
 }
 
 func (t *TelegramNotifier) UserConfigFields() []ConfigField {
 	return []ConfigField{
-		{
-			Key:         "chat_id",
-			Label:       "Chat ID",
-			Type:        "text",
-			Required:    true,
+		{Key: "chat_id", Label: "Chat ID", Type: "text", Required: true,
 			Placeholder: "-1001234567890",
-		},
+			Description: "Your personal chat with the bot, or a group/channel ID. " +
+				"Send /start to your bot, then visit https://api.telegram.org/bot<TOKEN>/getUpdates to see your chat ID."},
 	}
 }
 
