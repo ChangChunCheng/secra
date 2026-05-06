@@ -9,3 +9,9 @@ dependencies = [
     "pytest>=9.0.2",
     "pytest-playwright>=0.7.2",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "no_creds: tests that don't need external service credentials",
+    "with_creds: tests that need real SMTP/Slack/etc credentials",
+]
