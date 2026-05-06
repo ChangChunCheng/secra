@@ -64,16 +64,23 @@ POSTGRES_PORT=5432             # Internal port (no external mapping needed)
 </details>
 
 <details>
-<summary>📧 <strong>Email Notification Settings</strong></summary>
+<summary>📧 <strong>Notification Providers</strong></summary>
 
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-SMTP_FROM=noreply@secra.local
-SMTP_ENCRYPTION=STARTTLS     # Options: SSL, STARTTLS, NONE
-```
+Notification providers (Email/SMTP, Slack, Discord, Teams, Telegram, LINE,
+generic Webhook) are configured via the **admin web UI** at
+`/admin/notifications` after first login. There are no env vars for them.
+
+The admin page is split into two zones:
+
+- **Provider Configurations** — providers that have admin-side credentials
+  (Email/SMTP, Telegram, LINE). Configure once; users connect to receive
+  notifications using these credentials.
+- **Channel Types** — providers that only need user-side credentials
+  (Slack, Discord, Teams, Webhook). Toggle controls whether the type is
+  offered to users; users supply their own webhook URL or token.
+
+Each provider supports a one-click **Test** button that validates the
+configuration without sending real CVE data to subscribers.
 
 </details>
 
