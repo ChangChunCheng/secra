@@ -1,7 +1,6 @@
 package health
 
 import (
-	"context"
 	"fmt"
 	"log"
 
@@ -10,7 +9,6 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"gitlab.com/jacky850509/secra/internal/config"
 	"gitlab.com/jacky850509/secra/internal/storage"
-	"gitlab.com/jacky850509/secra/internal/service"
 )
 
 var (
@@ -42,27 +40,17 @@ var checkCmd = &cobra.Command{
 			fmt.Println("✅ gRPC server is reachable.")
 
 		case "email":
-			if testEmail == "" {
-				log.Fatal("❌ Please provide a recipient email using --to flag")
-			}
-			db := storage.NewDB(cfg.PostgresDSN, false)
-			defer db.Close()
-			
-			notifier := service.NewNotificationService(cfg.SMTPConfig, db.DB)
-			log.Printf("📧 Sending test email to %s...", testEmail)
-			err := notifier.SendEmail(context.Background(), testEmail, "SECRA SMTP Test", "Congratulations! Your SECRA notification system is working correctly.")
-			if err != nil {
-				log.Fatalf("❌ Email failed: %v", err)
-			}
-			fmt.Println("✅ Test email sent successfully!")
+			fmt.Println("ℹ️  Email health check has been removed.")
+			fmt.Println("   Notification providers are now managed via the admin web UI at /admin/notifications.")
+			fmt.Println("   Use the \"Test\" button on the admin notifications page to verify email delivery.")
 
 		default:
-			fmt.Println("Usage: secra health check --type [db|grpc|email] [--to recipient@example.com]")
+			fmt.Println("Usage: secra health check --type [db|grpc] [--to recipient@example.com]")
 		}
 	},
 }
 
 func init() {
-	checkCmd.Flags().StringVar(&checkType, "type", "db", "Type of health check (db, grpc, email)")
-	checkCmd.Flags().StringVar(&testEmail, "to", "", "Recipient email for testing notification")
+	checkCmd.Flags().StringVar(&checkType, "type", "db", "Type of health check (db, grpc)")
+	checkCmd.Flags().StringVar(&testEmail, "to", "", "(Deprecated) Recipient email — email tests now run via /admin/notifications")
 }

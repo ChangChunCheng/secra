@@ -24,15 +24,6 @@ type JWTConfig struct {
 	Expiry time.Duration
 }
 
-type SMTPConfig struct {
-	Host       string
-	Port       int
-	User       string
-	Password   string
-	From       string
-	Encryption string // SSL, STARTTLS, or NONE
-}
-
 type AppConfig struct {
 	GRPCPort    string
 	HTTPPort    string
@@ -41,8 +32,7 @@ type AppConfig struct {
 	NvdURLv2    string
 	NVDURL      string // Unified NVD URL
 
-	JWTConfig  JWTConfig
-	SMTPConfig SMTPConfig
+	JWTConfig JWTConfig
 
 	NvdMaxRetries int
 	NvdRetryDelay time.Duration
@@ -58,10 +48,6 @@ type AppConfig struct {
 	// Import Scheduler (cron format, default: every hour at 0 minutes)
 	ImportSchedule string
 	ImportEnabled  bool
-
-	// Notification Provider Tokens (used for initial seeding only)
-	TelegramBotToken       string
-	LINEChannelAccessToken string
 }
 
 func Load() *AppConfig {
@@ -69,7 +55,6 @@ func Load() *AppConfig {
 
 	maxRetries, _ := strconv.Atoi(getEnv("NVD_MAX_RETRIES", "5"))
 	retryDelaySec, _ := strconv.Atoi(getEnv("NVD_RETRY_DELAY_SECONDS", "10"))
-	smtpPort, _ := strconv.Atoi(getEnv("SMTP_PORT", "587"))
 	autoMigrate := getBoolEnv("AUTO_MIGRATE", true)
 	importEnabled := getBoolEnv("IMPORT_ENABLED", true)
 
@@ -96,14 +81,6 @@ func Load() *AppConfig {
 			Secret: getEnv("JWT_SECRET", "super-secret-key"),
 			Expiry: 24 * time.Hour,
 		},
-		SMTPConfig: SMTPConfig{
-			Host:       getEnv("SMTP_HOST", ""),
-			Port:       smtpPort,
-			User:       getEnv("SMTP_USER", ""),
-			Password:   getEnv("SMTP_PASS", ""),
-			From:       getEnv("SMTP_FROM", ""),
-			Encryption: getEnv("SMTP_ENCRYPTION", "STARTTLS"),
-		},
 		NvdMaxRetries: maxRetries,
 		NvdRetryDelay: time.Duration(retryDelaySec) * time.Second,
 		NvdAPIKey:     getEnv("NVD_API_KEY", ""),
@@ -114,9 +91,6 @@ func Load() *AppConfig {
 		AutoMigrate:    autoMigrate,
 		ImportSchedule: getEnv("IMPORT_SCHEDULE", "0 0 * * * *"), // Every hour at 0 minutes
 		ImportEnabled:  importEnabled,
-
-		TelegramBotToken:       getEnv("TELEGRAM_BOT_TOKEN", ""),
-		LINEChannelAccessToken: getEnv("LINE_CHANNEL_ACCESS_TOKEN", ""),
 	}
 }
 
