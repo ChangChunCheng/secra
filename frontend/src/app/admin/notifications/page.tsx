@@ -94,6 +94,16 @@ export default function AdminNotificationsPage() {
       <div key={field.key}>
         <label className="block text-[10px] text-green-800 uppercase font-black mb-2">
           {field.label} {field.required && <span className="text-red-500">*</span>}
+          {field.help_url && (
+            <a
+              href={field.help_url}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-2 text-[10px] underline text-green-600"
+            >
+              → How to get this
+            </a>
+          )}
         </label>
         {field.type === 'password' ? (
           <div className="relative">
@@ -112,6 +122,19 @@ export default function AdminNotificationsPage() {
               {showPasswords[passwordKey] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
+        ) : field.type === 'select' ? (
+          <select
+            value={String(value)}
+            onChange={(e) => updateConfigField(providerId, field.key, e.target.value)}
+            className="w-full bg-black border border-green-900 rounded-sm px-4 py-2 text-sm text-green-100 outline-none focus:border-green-500"
+          >
+            <option value="">— select —</option>
+            {(field.options ?? []).map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         ) : (
           <input
             type={field.type}
@@ -120,6 +143,9 @@ export default function AdminNotificationsPage() {
             onChange={(e) => updateConfigField(providerId, field.key, field.type === 'number' ? Number(e.target.value) : e.target.value)}
             className="w-full bg-black border border-green-900 rounded-sm px-4 py-2 text-sm text-green-100 outline-none focus:border-green-500"
           />
+        )}
+        {field.description && (
+          <p className="mt-1 text-[10px] text-green-700/70">{field.description}</p>
         )}
       </div>
     );
