@@ -24,11 +24,21 @@ type SendOptions struct {
 
 // ConfigField describes a single config field for UI rendering.
 type ConfigField struct {
-	Key         string `json:"key"`
-	Label       string `json:"label"`
-	Type        string `json:"type"`        // "text", "password", "number", "url"
-	Required    bool   `json:"required"`
-	Placeholder string `json:"placeholder"`
+	Key         string        `json:"key"`
+	Label       string        `json:"label"`
+	Type        string        `json:"type"`        // "text" | "password" | "number" | "url" | "select"
+	Required    bool          `json:"required"`
+	Placeholder string        `json:"placeholder"`
+	Description string        `json:"description,omitempty"`
+	HelpURL     string        `json:"help_url,omitempty"`
+	Options     []FieldOption `json:"options,omitempty"`
+	Pattern     string        `json:"pattern,omitempty"`
+}
+
+// FieldOption is an option entry for select-type fields.
+type FieldOption struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
 }
 
 // ConfigDescriber is optionally implemented by Notifiers to describe their config fields
