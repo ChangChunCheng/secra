@@ -13,6 +13,10 @@ import (
 var _ Notifier = (*TelegramNotifier)(nil)
 var _ ConfigDescriber = (*TelegramNotifier)(nil)
 
+// telegramAPIBase is the base URL for the Telegram Bot API.
+// package-level so tests can override.
+var telegramAPIBase = "https://api.telegram.org"
+
 // TelegramNotifier sends notifications via Telegram Bot API.
 type TelegramNotifier struct{}
 
@@ -90,7 +94,7 @@ func (t *TelegramNotifier) Send(ctx context.Context, opts SendOptions) error {
 		return fmt.Errorf("failed to marshal telegram payload: %w", err)
 	}
 
-	url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", provCfg.BotToken)
+	url := fmt.Sprintf("%s/bot%s/sendMessage", telegramAPIBase, provCfg.BotToken)
 
 	client := &http.Client{Timeout: 10 * time.Second}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))

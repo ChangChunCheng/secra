@@ -13,6 +13,10 @@ import (
 var _ Notifier = (*LINENotifier)(nil)
 var _ ConfigDescriber = (*LINENotifier)(nil)
 
+// lineAPIBase is the base URL for the LINE Messaging API.
+// package-level so tests can override.
+var lineAPIBase = "https://api.line.me"
+
 // LINENotifier sends notifications via the LINE Messaging API.
 type LINENotifier struct{}
 
@@ -101,7 +105,7 @@ func (l *LINENotifier) Send(ctx context.Context, opts SendOptions) error {
 	}
 
 	client := &http.Client{Timeout: 10 * time.Second}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.line.me/v2/bot/message/push", bytes.NewReader(payload))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, lineAPIBase+"/v2/bot/message/push", bytes.NewReader(payload))
 	if err != nil {
 		return fmt.Errorf("failed to create LINE request: %w", err)
 	}
