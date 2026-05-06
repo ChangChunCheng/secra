@@ -169,3 +169,11 @@ func executeSMTP(client *smtp.Client, auth smtp.Auth, from, to, msg string) erro
 	}
 	return client.Quit()
 }
+
+// BuildEmailUserConfigJSON returns the JSON body that the dispatcher and the
+// admin/user test endpoints inject as the per-channel user config for email.
+// Email is the only provider that has no user-side fields — the recipient is
+// always the user's account email.
+func BuildEmailUserConfigJSON(toEmail string) ([]byte, error) {
+	return json.Marshal(map[string]string{"to": toEmail})
+}

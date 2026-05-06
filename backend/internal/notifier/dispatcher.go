@@ -2,7 +2,6 @@ package notifier
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log"
 	"time"
@@ -67,7 +66,11 @@ func (d *Dispatcher) SendToUser(ctx context.Context, userID string, subject, bod
 				log.Printf("dispatcher: failed to query email for user %s: %v", userID, err)
 				continue
 			}
-			userCfg, _ := json.Marshal(map[string]string{"to": user.Email})
+			userCfg, err := BuildEmailUserConfigJSON(user.Email)
+			if err != nil {
+				log.Printf("dispatcher: failed to build email user config: %v", err)
+				continue
+			}
 			opts.UserConfig = userCfg
 		}
 

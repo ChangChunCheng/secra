@@ -448,9 +448,27 @@ func (h *handler) apiTestChannel(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userConfig := channel.Config
+	if channel.Provider.Type == "email" {
+		var user model.User
+		if err := h.db.NewSelect().Model(&user).
+			Column("email").
+			Where("id = ?", u.ID).
+			Scan(r.Context()); err != nil {
+			h.respondError(w, 500, "Failed to load user email: "+err.Error())
+			return
+		}
+		cfg, err := notifier.BuildEmailUserConfigJSON(user.Email)
+		if err != nil {
+			h.respondError(w, 500, "Failed to build email config: "+err.Error())
+			return
+		}
+		userConfig = cfg
+	}
+
 	opts := notifier.SendOptions{
 		ProviderConfig: channel.Provider.Config,
-		UserConfig:     channel.Config,
+		UserConfig:     userConfig,
 		Subject:        "SECRA Test Notification",
 		Body:           "This is a test notification from SECRA.",
 	}
