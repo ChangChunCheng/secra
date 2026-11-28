@@ -1,0 +1,124 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "title": "Siemens SCALANCE Industrial Switches",
+    "tracking": {
+      "id": "ICSA-25-045-01",
+      "status": "final",
+      "version": "1",
+      "initial_release_date": "2025-02-14T12:00:00Z",
+      "current_release_date": "2025-02-14T14:00:00Z"
+    },
+    "notes": [
+      {
+        "category": "summary",
+        "title": "Executive Summary",
+        "text": "Successful exploitation of these vulnerabilities could allow a remote attacker to execute arbitrary code on affected Siemens SCALANCE switches."
+      },
+      {
+        "category": "details",
+        "title": "Technical Background",
+        "text": "The affected devices improperly validate firmware management frames on port 443."
+      }
+    ],
+    "references": [
+      {
+        "category": "self",
+        "summary": "CISA ICS Advisory ICSA-25-045-01",
+        "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-25-045-01"
+      },
+      {
+        "category": "external",
+        "summary": "Siemens ProductCERT SSA-123456",
+        "url": "https://cert-portal.siemens.com/productcert/html/ssa-123456.html"
+      }
+    ]
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Siemens",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "SCALANCE X-200",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "< 5.2.5",
+                "product": {
+                  "name": "Siemens SCALANCE X-200 < 5.2.5",
+                  "product_id": "CSAFPID-0001",
+                  "product_identification_helper": {
+                    "cpe": "cpe:2.3:o:siemens:scalance_x-200_firmware:*:*:*:*:*:*:*:*"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2025-20001",
+      "title": "Heap-Based Buffer Overflow in SCALANCE Web Server",
+      "cwe": {
+        "id": "CWE-122",
+        "name": "Heap-based Buffer Overflow"
+      },
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "baseScore": 9.8,
+            "baseSeverity": "CRITICAL",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          }
+        }
+      ],
+      "product_status": {
+        "known_affected": ["CSAFPID-0001"]
+      },
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Update SCALANCE X-200 firmware to version 5.2.5 or later.",
+          "url": "https://support.industry.siemens.com/cs/ww/en/view/109820001"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-20002",
+      "title": "Improper Access Control in Diagnostics Endpoint",
+      "cwe": {
+        "id": "CWE-284",
+        "name": "Improper Access Control"
+      },
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          }
+        }
+      ],
+      "product_status": {
+        "known_affected": ["CSAFPID-0001"]
+      },
+      "remediations": [
+        {
+          "category": "mitigation",
+          "details": "Restrict management interface access to trusted engineering subnets."
+        }
+      ]
+    }
+  ]
+}

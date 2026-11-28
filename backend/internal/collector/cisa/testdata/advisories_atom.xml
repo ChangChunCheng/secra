@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>CISA Cybersecurity Advisories Atom Feed</title>
+  <updated>2025-02-15T10:00:00Z</updated>
+  <entry>
+    <id>urn:cisa:advisory:aa25-130a</id>
+    <title>AA25-130A: Active Exploitation of Cloud Identity Brokers</title>
+    <link rel="alternate" href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-130a"/>
+    <published>2025-02-15T08:00:00Z</published>
+    <updated>2025-02-15T10:00:00Z</updated>
+    <category term="Cybersecurity Advisory"/>
+    <summary type="html">&lt;p&gt;Active exploitation of CVE-2025-30010 targeting SAML identity brokers.&lt;/p&gt;</summary>
+  </entry>
+</feed>
