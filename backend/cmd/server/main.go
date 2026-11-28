@@ -2,82 +2,49 @@ package main
 
 import (
 	"context"
-	"log"
-	"net"
-	"net/http"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
-	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/health"
-	"google.golang.org/grpc/health/grpc_health_v1"
-
-	secrav2 "github.com/ChangChunCheng/secra/api/gen/v2"
 	"github.com/ChangChunCheng/secra/internal/config"
 )
 
 func main() {
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
+		Level: slog.LevelInfo,
+	}))
+	slog.SetDefault(logger)
+
 	cfg := config.Load()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	grpcListener, err := net.Listen("tcp", cfg.GRPCPort)
-	if err != nil {
-		log.Fatalf("failed to listen on gRPC port %s: %v", cfg.GRPCPort, err)
-	}
-
-	grpcSrv := grpc.NewServer()
-	healthSrv := health.NewServer()
-	grpc_health_v1.RegisterHealthServer(grpcSrv, healthSrv)
-	healthSrv.SetServingStatus("", grpc_health_v1.HealthCheckResponse_SERVING)
-
-	// Register unimplemented v2 service stubs until domain services are wired in M1-M4.
-	secrav2.RegisterAuthServiceServer(grpcSrv, &secrav2.UnimplementedAuthServiceServer{})
-	secrav2.RegisterTeamServiceServer(grpcSrv, &secrav2.UnimplementedTeamServiceServer{})
-	secrav2.RegisterSourceServiceServer(grpcSrv, &secrav2.UnimplementedSourceServiceServer{})
-	secrav2.RegisterAdvisoryServiceServer(grpcSrv, &secrav2.UnimplementedAdvisoryServiceServer{})
-	secrav2.RegisterVulnerabilityServiceServer(grpcSrv, &secrav2.UnimplementedVulnerabilityServiceServer{})
-	secrav2.RegisterAssetServiceServer(grpcSrv, &secrav2.UnimplementedAssetServiceServer{})
-	secrav2.RegisterAlertServiceServer(grpcSrv, &secrav2.UnimplementedAlertServiceServer{})
-
-	gwMux := runtime.NewServeMux()
-	httpMux := http.NewServeMux()
-	httpMux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
+	app, err := NewApp(ctx, AppOptions{
+		Config: cfg,
+		Logger: logger,
 	})
-	httpMux.Handle("/", gwMux)
-
-	httpSrv := &http.Server{
-		Addr:              cfg.HTTPPort,
-		Handler:           httpMux,
-		ReadHeaderTimeout: 10 * time.Second,
+	if err != nil {
+		logger.Error("failed to initialize SECRA v2 server", "error", err)
+		os.Exit(1)
 	}
 
-	go func() {
-		log.Printf("SECRA v2 (%s) gRPC server listening on %s", config.Version, cfg.GRPCPort)
-		if err := grpcSrv.Serve(grpcListener); err != nil && err != grpc.ErrServerStopped {
-			log.Fatalf("gRPC server error: %v", err)
-		}
-	}()
-
-	go func() {
-		log.Printf("SECRA v2 (%s) HTTP server listening on %s", config.Version, cfg.HTTPPort)
-		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("HTTP server error: %v", err)
-		}
-	}()
+	if err := app.Start(ctx); err != nil {
+		logger.Error("failed to start SECRA v2 server", "error", err)
+		os.Exit(1)
+	}
 
 	<-ctx.Done()
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	logger.Info("received shutdown signal; draining SECRA v2 server")
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	if err := httpSrv.Shutdown(shutdownCtx); err != nil {
-		log.Printf("HTTP shutdown error: %v", err)
+	if err := app.Shutdown(shutdownCtx); err != nil {
+		logger.Error("SECRA v2 server shutdown completed with errors", "error", err)
+		os.Exit(1)
 	}
-	grpcSrv.GracefulStop()
+	logger.Info("SECRA v2 server stopped cleanly")
 }
