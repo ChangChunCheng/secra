@@ -36,6 +36,8 @@ import (
 	"github.com/ChangChunCheng/secra/internal/domain"
 	"github.com/ChangChunCheng/secra/internal/ingest"
 	"github.com/ChangChunCheng/secra/internal/matching"
+	"github.com/ChangChunCheng/secra/internal/notify"
+	"github.com/ChangChunCheng/secra/internal/notify/channels"
 	"github.com/ChangChunCheng/secra/internal/search"
 	"github.com/ChangChunCheng/secra/internal/service"
 	"github.com/ChangChunCheng/secra/internal/storage"
@@ -74,10 +76,12 @@ type App struct {
 	Authenticator *auth.Authenticator
 	AuditLogger   *auth.AuditLogger
 
-	SearchProvider *search.PostgresSearchProvider
-	DossierService *service.DossierService
-	Pipeline       *ingest.Pipeline
-	Matcher        *matching.Engine
+	SearchProvider  *search.PostgresSearchProvider
+	DossierService  *service.DossierService
+	Pipeline        *ingest.Pipeline
+	Matcher         *matching.Engine
+	AlertEngine     *notify.Engine
+	DigestScheduler *notify.DigestScheduler
 
 	CollectorRegistry *collector.Registry
 	Scheduler         *collector.Scheduler
@@ -88,6 +92,7 @@ type App struct {
 	AdvisoryService      *service.AdvisoryService
 	VulnerabilityService *service.VulnerabilityService
 	AssetService         *service.AssetService
+	AlertService         *service.AlertService
 
 	MCPServer  *mcptransport.Server
 	GRPCServer *grpc.Server
@@ -203,6 +208,21 @@ func NewApp(ctx context.Context, opts AppOptions) (*App, error) {
 	})
 	matcher.RegisterEventHandlers(eventBus)
 
+	channelRegistry := channels.NewRegistry(nil)
+	alertEngine := notify.NewEngine(notify.EngineDeps{
+		Alerts:          repos.Alerts,
+		Teams:           repos.Teams,
+		Advisories:      repos.Advisories,
+		Vulnerabilities: repos.Vulnerabilities,
+		Exposures:       repos.Exposures,
+		Assets:          repos.Assets,
+		Registry:        channelRegistry,
+		Logger:          logger,
+	})
+	alertEngine.RegisterEventHandlers(eventBus)
+	matcher.SetOnExposuresDetected(alertEngine.ProcessExposures)
+	digestScheduler := notify.NewDigestScheduler(alertEngine)
+
 	registry, err := buildCollectorRegistry(cfg, logger)
 	if err != nil {
 		cleanupOnErr()
@@ -250,6 +270,13 @@ func NewApp(ctx context.Context, opts AppOptions) (*App, error) {
 		Matcher:   matcher,
 		EventBus:  eventBus,
 	})
+	alertSvc := service.NewAlertService(service.AlertServiceDeps{
+		Alerts:    repos.Alerts,
+		Teams:     repos.Teams,
+		AuditLogs: repos.AuditLogs,
+		Engine:    alertEngine,
+		Scheduler: digestScheduler,
+	})
 
 	mcpSrv := mcptransport.NewServer(mcptransport.ServerDeps{
 		Vulnerabilities: vulnSvc,
@@ -292,7 +319,7 @@ func NewApp(ctx context.Context, opts AppOptions) (*App, error) {
 
 	alertSrv := opts.AlertServiceServer
 	if alertSrv == nil {
-		alertSrv = &secrav2.UnimplementedAlertServiceServer{}
+		alertSrv = grpctransport.NewAlertHandler(alertSvc)
 	}
 	if opts.RegisterExtraGRPC == nil || opts.AlertServiceServer != nil {
 		secrav2.RegisterAlertServiceServer(grpcSrv, alertSrv)
@@ -368,6 +395,8 @@ func NewApp(ctx context.Context, opts AppOptions) (*App, error) {
 		DossierService:       dossierSvc,
 		Pipeline:             pipeline,
 		Matcher:              matcher,
+		AlertEngine:          alertEngine,
+		DigestScheduler:      digestScheduler,
 		CollectorRegistry:    registry,
 		Scheduler:            scheduler,
 		AuthService:          authSvc,
@@ -376,6 +405,7 @@ func NewApp(ctx context.Context, opts AppOptions) (*App, error) {
 		AdvisoryService:      advisorySvc,
 		VulnerabilityService: vulnSvc,
 		AssetService:         assetSvc,
+		AlertService:         alertSvc,
 		MCPServer:            mcpSrv,
 		GRPCServer:           grpcSrv,
 		HealthSrv:            healthSrv,
@@ -444,6 +474,12 @@ func (a *App) Start(ctx context.Context) error {
 		}
 	}()
 
+	if a.DigestScheduler != nil {
+		if err := a.DigestScheduler.Start(bgCtx); err != nil {
+			a.Logger.Error("failed to start alert digest scheduler", "error", err)
+		}
+	}
+
 	if a.Config.Collector.Enabled && !a.disableCollectors {
 		if err := a.Scheduler.Start(bgCtx); err != nil {
 			a.Logger.Error("failed to start collector scheduler", "error", err)
@@ -471,6 +507,9 @@ func (a *App) Shutdown(ctx context.Context) error {
 		}
 		if a.bgCancel != nil {
 			a.bgCancel()
+		}
+		if a.DigestScheduler != nil {
+			a.DigestScheduler.Stop()
 		}
 		if a.Scheduler != nil {
 			a.Scheduler.Stop()

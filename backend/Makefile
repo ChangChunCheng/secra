@@ -33,8 +33,8 @@ gen: ## Generate Protobuf Go code from api/v2 .proto files
 
 build: ## Build SECRA v2 server and CLI binaries
 	@mkdir -p ../bin
-	go build -ldflags="$(LDFLAGS)" -o ../bin/secra-server ./cmd/server/main.go
-	go build -ldflags="$(LDFLAGS)" -o ../bin/secra ./cmd/cli/secra.go
+	go build -ldflags="$(LDFLAGS)" -o ../bin/secra-server ./cmd/server
+	go build -ldflags="$(LDFLAGS)" -o ../bin/secra ./cmd/cli
 
 docker-up: ## Build and start services in Docker
 	cd .. && \
