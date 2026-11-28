@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>TWCERT/CC 台灣電腦網路危機處理暨協調中心 - 台灣漏洞揭露平台 (TVN)</title>
+    <link>https://www.twcert.org.tw/tw/lp-132-1.html</link>
+    <description>TWCERT/CC 台灣漏洞揭露平台最新資安漏洞公告</description>
+    <language>zh-tw</language>
+    <item>
+      <title>TVN-202501001｜FormosaNet SecureGate 存在多個遠端程式碼執行與驗證繞過漏洞</title>
+      <link>/tw/cp-132-8421-ab123-1.html</link>
+      <guid isPermaLink="false">TVN-202501001</guid>
+      <description><![CDATA[<p>FormosaNet SecureGate 存在遠端程式碼執行（CVE-2025-30001）等漏洞，建議盡速更新至修補版本。</p>]]></description>
+      <pubDate>Thu, 15 May 2025 14:30:00 +0800</pubDate>
+      <category>TVN</category>
+    </item>
+    <item>
+      <title>TaiTech SmartPLC 工業控制器遭通報零時差驗證繞過漏洞（TVN-202501002）</title>
+      <link>/tw/cp-132-8422-cd456-1.html</link>
+      <guid isPermaLink="false">TVN-202501002</guid>
+      <description>TaiTech SmartPLC 工業控制器被通報存在零時差驗證繞過風險，目前尚未取得 CVE 編號，請先採取網路隔離與存取控制措施。</description>
+      <pubDate>Wed, 14 May 2025 10:00:00 +0800</pubDate>
+      <category>零時差警訊</category>
+    </item>
+    <item>
+      <title>雲端閘道器元件發現重大 SQL 注入漏洞（CVE-2025-30099）</title>
+      <link>/tw/cp-132-8423-err500-1.html</link>
+      <guid isPermaLink="false">/tw/cp-132-8423-err500-1.html</guid>
+      <description>本公告針對雲端閘道器 SQL 注入漏洞 CVE-2025-30099 發布預警，即使詳細頁面暫時無法存取仍應保留摘要。</description>
+      <pubDate>Tue, 13 May 2025 09:15:00 +0800</pubDate>
+      <category>資安警訊</category>
+    </item>
+    <item>
+      <title>TVN-202501004｜企業檔案交換系統路徑遍歷漏洞（CVE-2025-30104）</title>
+      <link>/tw/cp-132-8424-broken-1.html</link>
+      <guid isPermaLink="false">TVN-202501004</guid>
+      <description>企業檔案交換系統存在路徑遍歷弱點，遠端攻擊者可能讀取未授權檔案。</description>
+      <pubDate>Mon, 12 May 2025 16:45:00 +0800</pubDate>
+      <category>TVN</category>
+    </item>
+  </channel>
+</rss>

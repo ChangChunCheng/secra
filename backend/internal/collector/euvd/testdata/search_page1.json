@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "EUVD-2025-99001",
+      "enisaUuid": "7f6e5d4c-3b2a-4111-9000-112233445566",
+      "title": "Pre-CVE Zero-Day Authentication Bypass in NordicSCADA Controller",
+      "description": "Emerging authentication bypass reported to ENISA prior to CVE assignment affecting NordicSCADA industrial controllers.",
+      "datePublished": "2025-05-15T08:00:00Z",
+      "dateUpdated": "2025-05-15T10:45:00Z",
+      "baseScore": 8.1,
+      "baseScoreVersion": "3.1",
+      "baseScoreVector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "references": "https://nordicscada.example/alerts/2025-05-15",
+      "aliases": "GHSA-9999-xxxx-yyyy",
+      "assigner": "enisa",
+      "exploited": false,
+      "enisaIdProduct": [
+        {
+          "id": "prod-4",
+          "product": {
+            "name": "NordicSCADA Controller"
+          },
+          "product_version": "< 6.1.0"
+        }
+      ],
+      "enisaIdVendor": [
+        {
+          "id": "vend-3",
+          "vendor": {
+            "name": "NordicSCADA"
+          }
+        }
+      ]
+    }
+  ],
+  "total": 3
+}

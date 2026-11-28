@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns="http://purl.org/rss/1.0/"
+         xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:dc="http://purl.org/dc/elements/1.1/"
+         xmlns:dcterms="http://purl.org/dc/terms/"
+         xmlns:sec="http://jvn.jp/rss/mod_sec/3.0/"
+         xmlns:status="http://jvndb.jvn.jp/myjvn/Status">
+  <channel rdf:about="https://jvndb.jvn.jp/myjvn">
+    <title>JVNDB 脆弱性対策情報一覧</title>
+    <link>https://jvndb.jvn.jp/</link>
+    <description>JVNDB 脆弱性対策情報サマリ</description>
+    <dc:date>2025-05-15T12:00:00+09:00</dc:date>
+  </channel>
+  <item rdf:about="https://jvndb.jvn.jp/ja/contents/2025/JVNDB-2025-001234.html">
+    <title>株式会社サンプル製 Enterprise Portal における複数の脆弱性（クロスサイトスクリプティングおよび権限昇格）</title>
+    <link>https://jvndb.jvn.jp/ja/contents/2025/JVNDB-2025-001234.html</link>
+    <description>株式会社サンプルが提供する Enterprise Portal には、クロスサイトスクリプティングおよび不適切な認可チェックによる権限昇格の脆弱性が存在します。最新版へアップデートしてください。</description>
+    <sec:identifier>JVNDB-2025-001234</sec:identifier>
+    <sec:references source="CVE" id="CVE-2025-20002">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-20002</sec:references>
+    <sec:references source="CVE" id="CVE-2025-20001">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-20001</sec:references>
+    <sec:references source="JVN" id="JVN#12345678" title="JVN#12345678 脆弱性レポート">https://jvn.jp/jp/JVN12345678/</sec:references>
+    <sec:references source="CWE" id="CWE-79" title="クロスサイトスクリプティング">https://cwe.mitre.org/data/definitions/79.html</sec:references>
+    <sec:cpe version="2.2" vendor="Sample Corp" product="Enterprise Portal">cpe:/a:sample_corp:enterprise_portal</sec:cpe>
+    <sec:cpe version="2.3">cpe:2.3:a:sample_corp:enterprise_portal_agent:3.2.1:*:*:*:*:*:*:*</sec:cpe>
+    <sec:cvss version="2.0" type="Base" score="6.5" severity="Medium" vector="AV:N/AC:L/Au:S/C:P/I:P/A:P" />
+    <sec:cvss version="3.1" type="Base" score="8.8" severity="High" vector="CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H" />
+    <dc:date>2025-05-10T14:00:00+09:00</dc:date>
+    <dcterms:issued>2025-05-10T14:00:00+09:00</dcterms:issued>
+    <dcterms:modified>2025-05-14T18:30:00+09:00</dcterms:modified>
+  </item>
+  <item rdf:about="https://jvn.jp/vu/JVNVU98765432/">
+    <title>ネットワーク機器向けファームウェアにおける認証回避の脆弱性（CVE未採番）</title>
+    <link>https://jvn.jp/vu/JVNVU98765432/</link>
+    <description>国内向けルーター機器の管理インターフェースにおいて、認証を回避して設定を変更される恐れのある未採番の脆弱性が報告されています。</description>
+    <sec:identifier>JVNVU#98765432</sec:identifier>
+    <sec:references source="VENDOR" id="NIPPON-SEC-2025-01" title="ベンダ公式情報">https://vendor.example.jp/security/2025-01</sec:references>
+    <sec:cpe version="2.2" vendor="NipponNet" product="SecureRouter">cpe:/h:nipponnet:securerouter</sec:cpe>
+    <sec:cvss version="3.0" type="Base" score="8.1" severity="High" vector="CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H" />
+    <dc:date>2025-05-13T10:00:00+09:00</dc:date>
+    <dcterms:issued>2025-05-13T10:00:00+09:00</dcterms:issued>
+    <dcterms:modified>2025-05-14T21:00:00+09:00</dcterms:modified>
+  </item>
+  <status:Status version="3.3" method="getVulnOverviewList" lang="ja" retCd="0" retMax="2" errCd="" errMsg="" totalRes="3" totalResRet="2" firstRes="1" feed="hnd" />
+</rdf:RDF>
