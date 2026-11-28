@@ -1,0 +1,13 @@
+{
+  "name": "secra-v2-e2e",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Full-stack Docker Compose, REST API, HMAC Webhook, Native MCP, and Playwright (zh-TW/en/ja) E2E suite for SECRA v2",
+  "scripts": {
+    "test": "node e2e.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}
