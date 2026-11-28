@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>TVN-202501001｜FormosaNet SecureGate 漏洞公告 - TWCERT/CC</title>
+  <style>.hidden { display: none; }</style>
+  <script>console.log("analytics noise");</script>
+</head>
+<body>
+  <header>
+    <nav><a href="/tw/mp-1.html">回首頁</a></nav>
+  </header>
+  <main>
+    <section class="cp">
+      <h1>TVN-202501001｜FormosaNet SecureGate 存在多個遠端程式碼執行與驗證繞過漏洞</h1>
+      <table>
+        <tr>
+          <th>TVN 編號</th>
+          <td>TVN-202501001</td>
+        </tr>
+        <tr>
+          <th>CVE 編號</th>
+          <td>CVE-2025-30001, CVE-2025-30002</td>
+        </tr>
+        <tr>
+          <th>CVSS 分數</th>
+          <td>CVSS 3.1: 9.8 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)</td>
+        </tr>
+      </table>
+
+      <h2>漏洞說明</h2>
+      <p>FormosaNet SecureGate 管理介面未正確驗證輸入參數（CWE-78），導致未經身分驗證之遠端攻擊者可執行任意作業系統指令並繞過登入驗證機制。</p>
+
+      <h2>影響產品</h2>
+      <ul>
+        <li>FormosaNet SecureGate &lt; 4.5.2</li>
+        <li>FormosaNet MailRelay 2.1.0 以前</li>
+      </ul>
+
+      <h2>解決方案</h2>
+      <p>請系統管理員立即升級 FormosaNet SecureGate 至 4.5.2（含）以上版本，並升級 MailRelay 至 2.1.0 以上版本。</p>
+
+      <h2>參考資料</h2>
+      <ul>
+        <li><a href="https://security.formosanet.example.tw/advisory/FN-2025-01">FormosaNet 官方資安公告</a></li>
+        <li><a href="https://nvd.nist.gov/vuln/detail/CVE-2025-30001">NVD CVE-2025-30001</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer><p>Copyright TWCERT/CC</p></footer>
+</body>
+</html>
