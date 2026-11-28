@@ -3,102 +3,185 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/uptrace/bun"
 	"github.com/uptrace/bun/dialect/pgdialect"
 	"github.com/uptrace/bun/driver/pgdriver"
+
+	"github.com/ChangChunCheng/secra/internal/config"
+	"github.com/ChangChunCheng/secra/internal/domain"
 )
 
-// DBWrapper 封裝 bun.DB 並提供關閉方法
+// ConnectConfig tunes PostgreSQL connection pooling and startup retry behavior.
+type ConnectConfig struct {
+	DSN             string
+	MaxOpenConns    int
+	MaxIdleConns    int
+	ConnMaxLifetime time.Duration
+	MaxRetries      int           // 0 means retry until context is cancelled.
+	RetryInterval   time.Duration // Defaults to 2s when <= 0.
+}
+
+// DBWrapper wraps bun.DB and the underlying *sql.DB connection pool.
 type DBWrapper struct {
 	DB    *bun.DB
 	sqlDB *sql.DB
 }
 
-// NewDB 建立並回傳 DBWrapper，包含無限重試連線機制
-func NewDB(dsn string, checkSchema bool) *DBWrapper {
-	connector := pgdriver.NewConnector(pgdriver.WithDSN(dsn))
+// Connect establishes a PostgreSQL connection using Bun's pgdriver with context-aware retries.
+func Connect(ctx context.Context, cfg ConnectConfig) (*DBWrapper, error) {
+	if cfg.DSN == "" {
+		return nil, fmt.Errorf("%w: postgres DSN is required", domain.ErrInvalidInput)
+	}
+	if cfg.MaxOpenConns <= 0 {
+		cfg.MaxOpenConns = 25
+	}
+	if cfg.MaxIdleConns <= 0 {
+		cfg.MaxIdleConns = 10
+	}
+	if cfg.ConnMaxLifetime <= 0 {
+		cfg.ConnMaxLifetime = 30 * time.Minute
+	}
+	if cfg.RetryInterval <= 0 {
+		cfg.RetryInterval = 2 * time.Second
+	}
+
+	connector := pgdriver.NewConnector(pgdriver.WithDSN(cfg.DSN))
 	sqlDB := sql.OpenDB(connector)
+	sqlDB.SetMaxOpenConns(cfg.MaxOpenConns)
+	sqlDB.SetMaxIdleConns(cfg.MaxIdleConns)
+	sqlDB.SetConnMaxLifetime(cfg.ConnMaxLifetime)
 
-	// 設定連線池基本參數
-	sqlDB.SetMaxOpenConns(10)
-	sqlDB.SetMaxIdleConns(5)
-	sqlDB.SetConnMaxLifetime(30 * time.Minute)
-
-	// 無限重試連線，直到資料庫就緒
+	attempt := 0
 	for {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		err := sqlDB.PingContext(ctx)
+		attempt++
+		pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		err := sqlDB.PingContext(pingCtx)
 		cancel()
-
 		if err == nil {
-			log.Println("✅ Successfully connected to database.")
 			break
 		}
 
-		log.Printf("⏳ Database not ready, retrying in 5 seconds... (error: %v)", err)
-		time.Sleep(5 * time.Second)
+		if cfg.MaxRetries > 0 && attempt >= cfg.MaxRetries {
+			_ = sqlDB.Close()
+			return nil, fmt.Errorf("connect postgres after %d attempts: %w", attempt, err)
+		}
+
+		select {
+		case <-ctx.Done():
+			_ = sqlDB.Close()
+			return nil, fmt.Errorf("connect postgres cancelled: %w", ctx.Err())
+		case <-time.After(cfg.RetryInterval):
+		}
 	}
 
 	db := bun.NewDB(sqlDB, pgdialect.New())
+	return &DBWrapper{DB: db, sqlDB: sqlDB}, nil
+}
+
+// ConnectFromConfig connects to PostgreSQL using AppConfig settings.
+func ConnectFromConfig(ctx context.Context, cfg *config.AppConfig) (*DBWrapper, error) {
+	if cfg == nil {
+		return nil, fmt.Errorf("%w: app config is nil", domain.ErrInvalidInput)
+	}
+	return Connect(ctx, ConnectConfig{
+		DSN:           cfg.PostgresDSN,
+		MaxRetries:    15,
+		RetryInterval: 2 * time.Second,
+	})
+}
+
+// NewDB connects to PostgreSQL, retrying until ready, and optionally checks core v2 tables.
+func NewDB(dsn string, checkSchema bool) *DBWrapper {
+	wrapper, err := Connect(context.Background(), ConnectConfig{
+		DSN:           dsn,
+		RetryInterval: 5 * time.Second,
+	})
+	if err != nil {
+		log.Fatalf("failed to connect to database: %v", err)
+	}
 
 	if checkSchema {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		verifyTables(db, ctx)
+		verifyV2Tables(ctx, wrapper.DB)
 	}
-
-	return &DBWrapper{DB: db, sqlDB: sqlDB}
+	return wrapper
 }
 
-// Close 關閉資料庫連線
-func (w *DBWrapper) Close() {
-	if err := w.sqlDB.Close(); err != nil {
-		log.Printf("Failed to close database: %v", err)
-	} else {
-		log.Println("Database connection closed.")
+// Close closes the underlying SQL connection pool.
+func (w *DBWrapper) Close() error {
+	if w == nil || w.sqlDB == nil {
+		return nil
+	}
+	return w.sqlDB.Close()
+}
+
+func verifyV2Tables(ctx context.Context, db *bun.DB) {
+	required := []string{"users", "teams", "sources", "vulnerabilities", "advisories", "assets", "exposures"}
+	for _, table := range required {
+		var exists bool
+		err := db.NewRaw(`
+			SELECT EXISTS (
+				SELECT 1 FROM information_schema.tables
+				WHERE table_schema = 'public' AND table_name = ?
+			)`, table).Scan(ctx, &exists)
+		if err != nil || !exists {
+			log.Printf("warning: v2 table %q is missing or unreadable (err=%v)", table, err)
+		}
 	}
 }
 
-// TableDefinition 定義每個表格要驗證的 schema 與欄位
-type TableDefinition struct {
-	Schema  string
-	Name    string
-	Columns []string
+// mapPGError translates SQL/PostgreSQL driver errors into canonical domain sentinel errors.
+func mapPGError(err error) error {
+	if err == nil {
+		return nil
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.ErrNotFound
+	}
+	var pgErr pgdriver.Error
+	if errors.As(err, &pgErr) {
+		switch pgErr.Field('C') {
+		case "23505": // unique_violation
+			return fmt.Errorf("%w: %s", domain.ErrConflict, pgErr.Field('M'))
+		case "23503", "23514", "22P02": // foreign_key_violation, check_violation, invalid_text_representation
+			return fmt.Errorf("%w: %s", domain.ErrInvalidInput, pgErr.Field('M'))
+		}
+	}
+	return err
 }
 
-// verifyTables 檢查資料表完整性
-func verifyTables(db *bun.DB, ctx context.Context) {
-	tables := []TableDefinition{
-		{Schema: "public", Name: "cve_sources", Columns: []string{"id", "name", "type", "url"}},
-		{Schema: "public", Name: "cves", Columns: []string{"id", "source_id", "source_uid", "title"}},
+func nonNilStrings(in []string) []string {
+	if in == nil {
+		return []string{}
 	}
+	return in
+}
 
-	for _, t := range tables {
-		fullTable := fmt.Sprintf("%s.%s", t.Schema, t.Name)
-		query := fmt.Sprintf(`
-			SELECT column_name
-			FROM information_schema.columns
-			WHERE table_schema = '%s' AND table_name = '%s'`, t.Schema, t.Name)
-
-		var columns []string
-		if err := db.NewRaw(query).Scan(ctx, &columns); err != nil {
-			log.Printf("⚠️ Warning: Table verification query failed for %s: %v", fullTable, err)
-			continue
-		}
-
-		cols := map[string]bool{}
-		for _, col := range columns {
-			cols[col] = true
-		}
-
-		for _, expected := range t.Columns {
-			if !cols[expected] {
-				log.Printf("⚠️ Warning: Missing column '%s' in table %s", expected, fullTable)
-			}
-		}
+func nonNilUUIDs(in []uuid.UUID) []uuid.UUID {
+	if in == nil {
+		return []uuid.UUID{}
 	}
+	return in
+}
+
+func nonNilMap(in map[string]any) map[string]any {
+	if in == nil {
+		return map[string]any{}
+	}
+	return in
+}
+
+func nonNilJSON(in json.RawMessage) json.RawMessage {
+	if len(in) == 0 {
+		return json.RawMessage(`{}`)
+	}
+	return in
 }
