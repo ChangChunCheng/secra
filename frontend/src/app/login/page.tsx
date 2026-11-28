@@ -1,85 +1,162 @@
 'use client';
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
+
+import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { setCredentials } from '@/lib/features/authSlice';
-import axios from 'axios';
-import { LogIn, AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2, Lock, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { LocaleSwitcher } from '@/components/layout/LocaleSwitcher';
+import { useI18n } from '@/i18n';
+import { clearAuthError, loginThunk } from '@/lib/slices/auth';
+import { useAppDispatch, useAppSelector } from '@/lib/store';
 
 export default function LoginPage() {
+  const { t } = useI18n();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+
+  const { loading, error, sessionExpired } = useAppSelector((state) => state.auth);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
-  const dispatch = useDispatch();
+  const [localError, setLocalError] = useState<string | null>(null);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
-    try {
-      // 1. Initial Login to get session cookie
-      await axios.post('/api/v1/auth/login', { username, password });
-      
-      // 2. Fetch full user profile (with role)
-      const userRes = await axios.get('/api/v1/me');
-      
-      // 3. Dispatch full user data to Redux
-      dispatch(setCredentials(userRes.data));
-      
-      router.push('/');
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Authentication failed');
-    } finally {
-      setLoading(false);
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLocalError(null);
+    dispatch(clearAuthError());
+
+    const trimmedUsername = username.trim();
+    if (!trimmedUsername || !password) {
+      setLocalError(t('auth.invalidCredentials'));
+      return;
+    }
+
+    const result = await dispatch(
+      loginThunk({
+        username: trimmedUsername,
+        password,
+      }),
+    );
+
+    if (loginThunk.fulfilled.match(result)) {
+      router.replace('/');
+    } else if (loginThunk.rejected.match(result)) {
+      if (result.payload?.status === 401) {
+        setLocalError(t('auth.invalidCredentials'));
+      } else {
+        setLocalError(result.payload?.message || t('auth.loginFailed'));
+      }
     }
   };
 
+  const displayError =
+    localError || error || (sessionExpired ? t('auth.sessionExpired') : null);
+
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-6 font-mono">
-      <div className="w-full max-w-md bg-green-950/5 border border-green-900 p-8 rounded-sm shadow-2xl">
-        <div className="mb-10 text-center">
-          <LogIn className="w-12 h-12 text-green-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-black text-green-400 italic tracking-tighter uppercase">Protocol_Login</h2>
-          <p className="text-[10px] text-green-800 uppercase mt-1 tracking-widest font-bold">Input Credentials to Initialize Session</p>
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 py-10 text-slate-100">
+      <div className="absolute top-4 right-4">
+        <LocaleSwitcher />
+      </div>
+
+      <div className="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/90 p-8 shadow-2xl shadow-slate-950/80">
+        <div className="mb-7 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-500/40 bg-cyan-500/15 text-cyan-400">
+            <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-slate-100">
+              {t('auth.signInTitle')}
+            </h1>
+            <span className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300">
+              {t('app.version')}
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs text-slate-400">{t('auth.signInSubtitle')}</p>
         </div>
 
-        {error && (
-          <div className="mb-6 p-4 bg-red-900/20 border border-red-900 text-red-400 text-xs flex items-center gap-3 italic">
-            <AlertCircle className="w-4 h-4" /> ERROR: {error}
+        {displayError && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-2.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-200"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>{displayError}</span>
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-[10px] text-green-800 uppercase font-black mb-2 tracking-widest">Username</label>
-            <input 
-              type="text" 
-              required
-              className="w-full bg-black border border-green-900 rounded-sm px-4 py-3 text-sm text-green-100 focus:border-green-400 outline-none transition-all"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
+            <label
+              htmlFor="login-username"
+              className="mb-1.5 block text-xs font-medium text-slate-300"
+            >
+              {t('auth.usernameLabel')}
+            </label>
+            <div className="relative">
+              <UserIcon
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+              <input
+                id="login-username"
+                name="username"
+                type="text"
+                autoComplete="username"
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder={t('auth.usernamePlaceholder')}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pr-3 pl-9 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40"
+              />
+            </div>
           </div>
+
           <div>
-            <label className="block text-[10px] text-green-800 uppercase font-black mb-2 tracking-widest">Password</label>
-            <input 
-              type="password" 
-              required
-              className="w-full bg-black border border-green-900 rounded-sm px-4 py-3 text-sm text-green-100 focus:border-green-400 outline-none transition-all"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <label
+              htmlFor="login-password"
+              className="mb-1.5 block text-xs font-medium text-slate-300"
+            >
+              {t('auth.passwordLabel')}
+            </label>
+            <div className="relative">
+              <Lock
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500"
+                aria-hidden="true"
+              />
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={t('auth.passwordPlaceholder')}
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2.5 pr-3 pl-9 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40"
+              />
+            </div>
           </div>
-          <button 
-            type="submit" 
+
+          <button
+            type="submit"
             disabled={loading}
-            className="w-full bg-green-500 hover:bg-green-400 disabled:opacity-30 text-black font-black py-3 rounded-sm transition-all shadow-lg active:scale-95 flex justify-center"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'INITIALIZE_LOGIN'}
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>{t('auth.signingIn')}</span>
+              </>
+            ) : (
+              <span>{t('auth.signInButton')}</span>
+            )}
           </button>
         </form>
+
+        <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4 text-[11px] text-slate-500">
+          <span className="font-mono">{t('app.name')}</span>
+          <span className="rounded border border-slate-800 bg-slate-950 px-2 py-0.5 text-slate-400">
+            {t('auth.localAuthBadge')}
+          </span>
+        </div>
       </div>
     </div>
   );
