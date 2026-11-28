@@ -1,0 +1,27 @@
+# Deterministic E2E Compose override for SECRA v2.
+# Usage:
+#   docker compose -f docker-compose.yml -f tests/e2e/docker-compose.e2e.yml up -d
+#   docker compose -f docker-compose.yml -f tests/e2e/docker-compose.e2e.yml down -v
+
+services:
+  server:
+    environment:
+      - COLLECTOR_ENABLED=false
+      - AUTO_MIGRATE=true
+      - SECRA_ADMIN_USER=admin
+      - SECRA_ADMIN_PWD=admin
+      - JWT_SECRET=secra-e2e-jwt-secret-2026
+
+  webhook-sink:
+    image: node:22-alpine
+    container_name: secra-e2e-webhook-sink
+    command: ["node", "/app/webhook-sink.mjs"]
+    volumes:
+      - ./tests/e2e/webhook-sink.mjs:/app/webhook-sink.mjs:ro
+    ports:
+      - "9999:9999"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9999/healthz >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
