@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package secra.v2;
+
+import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "v2/common.proto";
+
+option go_package = "github.com/ChangChunCheng/secra/api/gen/v2;secrav2";
+
+// External or internal origin of Advisories managed by a Collector or submissions.
+message Source {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string category = 4;
+  string region = 5;
+  string protocol = 6;
+  TrustTier trust_tier = 7;
+  int32 priority_rank = 8;
+  google.protobuf.Struct config = 9;
+  bool enabled = 10;
+  bool built_in = 11;
+  google.protobuf.Struct cursor_state = 12;
+  google.protobuf.Timestamp last_success_at = 13;
+  string last_error = 14;
+  CollectorRunStatus last_run_status = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp updated_at = 17;
+}
+
+// Execution record of an automated or manual Collector run.
+message CollectorRun {
+  string id = 1;
+  string source_id = 2;
+  string source_slug = 3;
+  CollectorRunStatus status = 4;
+  google.protobuf.Timestamp started_at = 5;
+  google.protobuf.Timestamp finished_at = 6;
+  int32 items_fetched = 7;
+  int32 items_upserted = 8;
+  string error_message = 9;
+  bool is_backfill = 10;
+}
+
+message ListSourcesRequest {
+  string region = 1;
+  string category = 2;
+  optional bool enabled = 3;
+  PageRequest page = 4;
+}
+
+message ListSourcesResponse {
+  repeated Source sources = 1;
+  PageResponse page = 2;
+}
+
+message GetSourceRequest {
+  // Source UUID or slug.
+  string id = 1;
+}
+
+message GetSourceResponse {
+  Source source = 1;
+}
+
+message CreateSourceRequest {
+  string slug = 1;
+  string name = 2;
+  string category = 3;
+  string region = 4;
+  // Protocol such as "csaf_2_0" or "rss".
+  string protocol = 5;
+  TrustTier trust_tier = 6;
+  int32 priority_rank = 7;
+  google.protobuf.Struct config = 8;
+  bool enabled = 9;
+}
+
+message CreateSourceResponse {
+  Source source = 1;
+}
+
+message UpdateSourceRequest {
+  string id = 1;
+  optional string name = 2;
+  optional string region = 3;
+  optional TrustTier trust_tier = 4;
+  optional int32 priority_rank = 5;
+  google.protobuf.Struct config = 6;
+  optional bool enabled = 7;
+}
+
+message UpdateSourceResponse {
+  Source source = 1;
+}
+
+message DeleteSourceRequest {
+  string id = 1;
+}
+
+message DeleteSourceResponse {
+  bool deleted = 1;
+}
+
+message TriggerCollectorRequest {
+  // Source UUID or slug.
+  string id = 1;
+  bool is_backfill = 2;
+  google.protobuf.Timestamp since = 3;
+  google.protobuf.Timestamp until = 4;
+}
+
+message TriggerCollectorResponse {
+  CollectorRun run = 1;
+}
+
+message ListCollectorRunsRequest {
+  string source_id = 1;
+  CollectorRunStatus status = 2;
+  PageRequest page = 3;
+}
+
+message ListCollectorRunsResponse {
+  repeated CollectorRun runs = 1;
+  PageResponse page = 2;
+}
+
+service SourceService {
+  rpc ListSources(ListSourcesRequest) returns (ListSourcesResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/sources"
+    };
+  }
+
+  rpc GetSource(GetSourceRequest) returns (GetSourceResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/sources/{id}"
+    };
+  }
+
+  rpc CreateSource(CreateSourceRequest) returns (CreateSourceResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/sources"
+      body: "*"
+    };
+  }
+
+  rpc UpdateSource(UpdateSourceRequest) returns (UpdateSourceResponse) {
+    option (google.api.http) = {
+      patch: "/api/v2/sources/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteSource(DeleteSourceRequest) returns (DeleteSourceResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/sources/{id}"
+    };
+  }
+
+  rpc TriggerCollector(TriggerCollectorRequest) returns (TriggerCollectorResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/sources/{id}/trigger"
+      body: "*"
+    };
+  }
+
+  rpc ListCollectorRuns(ListCollectorRunsRequest) returns (ListCollectorRunsResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/sources/{source_id}/runs"
+      additional_bindings: {
+        get: "/api/v2/collector-runs"
+      }
+    };
+  }
+}

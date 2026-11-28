@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package secra.v2;
+
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "github.com/ChangChunCheng/secra/api/gen/v2;secrav2";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+  info: {
+    title: "SECRA v2 API"
+    version: "2.0.0"
+    description: "Self-hosted enterprise Vulnerability & Advisory intelligence platform with team Asset Exposure matching, Alerting, and Agent interfaces."
+  }
+  schemes: HTTP
+  schemes: HTTPS
+  consumes: "application/json"
+  produces: "application/json"
+  security_definitions: {
+    security: {
+      key: "BearerAuth"
+      value: {
+        type: TYPE_API_KEY
+        in: IN_HEADER
+        name: "Authorization"
+        description: "JWT or Scoped API Token formatted as: Bearer <token>"
+      }
+    }
+  }
+  security: {
+    security_requirement: {
+      key: "BearerAuth"
+      value: {}
+    }
+  }
+};
+
+// Pagination request parameters supporting both page-number and cursor-based pagination.
+message PageRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+// Pagination response metadata.
+message PageResponse {
+  int32 page = 1;
+  int32 page_size = 2;
+  int64 total_count = 3;
+  int32 total_pages = 4;
+  string next_page_token = 5;
+}
+
+// Canonical severity level for Vulnerabilities and Advisories.
+enum Severity {
+  SEVERITY_UNSPECIFIED = 0;
+  SEVERITY_CRITICAL = 1;
+  SEVERITY_HIGH = 2;
+  SEVERITY_MEDIUM = 3;
+  SEVERITY_LOW = 4;
+  SEVERITY_INFO = 5;
+  SEVERITY_UNKNOWN = 6;
+}
+
+// Publication review status for an Advisory.
+enum ReviewStatus {
+  REVIEW_STATUS_UNSPECIFIED = 0;
+  REVIEW_STATUS_PUBLISHED = 1;
+  REVIEW_STATUS_PENDING_REVIEW = 2;
+  REVIEW_STATUS_REJECTED = 3;
+}
+
+// Trust Tier governing whether an Advisory publishes immediately or enters the Review Queue.
+enum TrustTier {
+  TRUST_TIER_UNSPECIFIED = 0;
+  TRUST_TIER_OFFICIAL = 1;
+  TRUST_TIER_TRUSTED = 2;
+  TRUST_TIER_REVIEW_REQUIRED = 3;
+}
+
+// Organization-level role for a user.
+enum OrgRole {
+  ORG_ROLE_UNSPECIFIED = 0;
+  ORG_ROLE_ADMIN = 1;
+  ORG_ROLE_ANALYST = 2;
+  ORG_ROLE_MEMBER = 3;
+}
+
+// Team-scoped membership role.
+enum TeamRole {
+  TEAM_ROLE_UNSPECIFIED = 0;
+  TEAM_ROLE_LEAD = 1;
+  TEAM_ROLE_MEMBER = 2;
+}
+
+// Certainty level of an Exposure between an Asset and a Vulnerability or Advisory.
+enum MatchConfidence {
+  MATCH_CONFIDENCE_UNSPECIFIED = 0;
+  MATCH_CONFIDENCE_CONFIRMED_AFFECTED = 1;
+  MATCH_CONFIDENCE_POTENTIAL = 2;
+}
+
+// Team handling state for a Vulnerability or Pre-CVE Advisory.
+enum TriageStatus {
+  TRIAGE_STATUS_UNSPECIFIED = 0;
+  TRIAGE_STATUS_NEW = 1;
+  TRIAGE_STATUS_INVESTIGATING = 2;
+  TRIAGE_STATUS_MITIGATED = 3;
+  TRIAGE_STATUS_IGNORED = 4;
+}
+
+// Delivery mode for an Alert Rule.
+enum DeliveryMode {
+  DELIVERY_MODE_UNSPECIFIED = 0;
+  DELIVERY_MODE_IMMEDIATE = 1;
+  DELIVERY_MODE_DIGEST = 2;
+}
+
+// Outbound Notification Channel type.
+enum ChannelType {
+  CHANNEL_TYPE_UNSPECIFIED = 0;
+  CHANNEL_TYPE_EMAIL = 1;
+  CHANNEL_TYPE_SLACK = 2;
+  CHANNEL_TYPE_TEAMS = 3;
+  CHANNEL_TYPE_DISCORD = 4;
+  CHANNEL_TYPE_WEBHOOK = 5;
+}
+
+// Versioning scheme used when evaluating affected version ranges.
+enum VersionScheme {
+  VERSION_SCHEME_UNSPECIFIED = 0;
+  VERSION_SCHEME_SEMVER = 1;
+  VERSION_SCHEME_VENDOR = 2;
+  VERSION_SCHEME_EXACT = 3;
+  VERSION_SCHEME_UNKNOWN = 4;
+}
+
+// Execution outcome for a Collector run.
+enum CollectorRunStatus {
+  COLLECTOR_RUN_STATUS_UNSPECIFIED = 0;
+  COLLECTOR_RUN_STATUS_RUNNING = 1;
+  COLLECTOR_RUN_STATUS_SUCCEEDED = 2;
+  COLLECTOR_RUN_STATUS_FAILED = 3;
+  COLLECTOR_RUN_STATUS_PARTIAL = 4;
+}
+
+// Affected software, firmware, hardware, or library range declared by an Advisory.
+message AffectedPackage {
+  string id = 1;
+  string advisory_id = 2;
+  string vulnerability_id = 3;
+  string vendor_norm = 4;
+  string product_norm = 5;
+  string cpe = 6;
+  string purl = 7;
+  string ecosystem = 8;
+  VersionScheme version_scheme = 9;
+  string version_start = 10;
+  bool version_start_inclusive = 11;
+  string version_end = 12;
+  bool version_end_inclusive = 13;
+  string fixed_version = 14;
+}
+
+// External reference cited by an Advisory.
+message AdvisoryReference {
+  string id = 1;
+  string url = 2;
+  string source = 3;
+  repeated string tags = 4;
+}
+
+// CISA Known Exploited Vulnerabilities (KEV) Exploitation Signal.
+message KEVSignal {
+  bool is_kev = 1;
+  google.protobuf.Timestamp date_added = 2;
+  google.protobuf.Timestamp due_date = 3;
+  bool known_ransomware_campaign_use = 4;
+  string required_action = 5;
+  string notes = 6;
+}

@@ -1,26 +1,30 @@
-version: v1
+version: v2
 plugins:
-  - plugin: buf.build/protocolbuffers/go:v1.36.6
-    out: gen
+  - remote: buf.build/protocolbuffers/go:v1.36.6
+    out: ../backend/api/gen
     opt:
       - paths=source_relative
-  - plugin: buf.build/grpc/go:v1.5.1
-    out: gen
+  - remote: buf.build/grpc/go:v1.5.1
+    out: ../backend/api/gen
     opt:
       - paths=source_relative
-  - plugin: buf.build/grpc-ecosystem/gateway:v2.27.1
-    out: gen
+  - remote: buf.build/grpc-ecosystem/gateway:v2.27.1
+    out: ../backend/api/gen
     opt:
       - paths=source_relative
       - generate_unbound_methods=true
-  - plugin: buf.build/grpc-ecosystem/openapiv2:v2.27.1
-    out: gen
+  - remote: buf.build/grpc-ecosystem/openapiv2:v2.27.1
+    out: gen/openapi
     opt:
+      - allow_merge=true
+      - merge_file_name=secra_v2
       - generate_unbound_methods=true
-  - plugin: buf.build/community/stephenh-ts-proto:v2.11.4
+  - remote: buf.build/community/stephenh-ts-proto:v2.11.4
     out: ../frontend/src/lib/gen
     opt:
       - esModuleInterop=true
       - forceLong=string
       - env=browser
       - onlyTypes=true
+      - stringEnums=true
+      - useDate=string
