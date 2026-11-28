@@ -1,0 +1,38 @@
+{
+  "feed": {
+    "id": "palo-alto-csaf-feed-tlp-white",
+    "title": "Palo Alto Networks CSAF 2.0 Feed",
+    "updated": "2026-04-10T12:00:00Z",
+    "entry": [
+      {
+        "id": "PAN-SA-2026-0010",
+        "title": "PAN-OS: Multiple Vulnerabilities in GlobalProtect Gateway",
+        "published": "2026-04-08T16:00:00Z",
+        "updated": "2026-04-09T18:30:00Z",
+        "summary": {
+          "content": "Command injection and privilege escalation in GlobalProtect Gateway."
+        },
+        "link": [
+          {
+            "rel": "self",
+            "href": "{{BASE_URL}}/csaf/pan-sa-2026-0010.json"
+          }
+        ],
+        "content": {
+          "type": "application/json",
+          "src": "{{BASE_URL}}/csaf/pan-sa-2026-0010.json"
+        }
+      },
+      {
+        "id": "PAN-SA-2026-0005",
+        "title": "PAN-OS: Pre-CVE Hardening Advisory",
+        "published": "2026-03-15T10:00:00Z",
+        "updated": "2026-03-15T10:00:00Z",
+        "content": {
+          "type": "application/json",
+          "src": "{{BASE_URL}}/csaf/pan-sa-2026-0005.json"
+        }
+      }
+    ]
+  }
+}

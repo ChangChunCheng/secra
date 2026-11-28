@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>FortiGuard PSIRT Advisories</title>
+    <link>https://www.fortiguard.com/psirt</link>
+    <description>Fortinet Product Security Incident Response Team Advisories</description>
+    <item>
+      <guid>https://www.fortiguard.com/psirt/FG-IR-26-042</guid>
+      <title>FG-IR-26-042 : FortiOS &amp; FortiProxy - Out-of-bound write in SSL VPN</title>
+      <link>{{BASE_URL}}/psirt/FG-IR-26-042</link>
+      <pubDate>Thu, 09 Apr 2026 12:00:00 GMT</pubDate>
+      <description><![CDATA[An out-of-bounds write vulnerability in FortiOS and FortiProxy SSL VPN may allow remote code execution.]]></description>
+    </item>
+    <item>
+      <guid>https://www.fortiguard.com/psirt/FG-IR-26-099</guid>
+      <title>FG-IR-26-099 : FortiGate Emerging Investigation Notice</title>
+      <link>{{BASE_URL}}/psirt/FG-IR-26-099</link>
+      <pubDate>Wed, 08 Apr 2026 09:30:00 GMT</pubDate>
+      <description><![CDATA[Preliminary PSIRT investigation notice for FortiGate appliances prior to CVE assignment.]]></description>
+    </item>
+    <item>
+      <guid>https://www.fortiguard.com/psirt/FG-IR-26-011</guid>
+      <title>FG-IR-26-011 : FortiManager API Exposure (CVE-2026-29011)</title>
+      <link>{{BASE_URL}}/psirt/FG-IR-26-011</link>
+      <pubDate>Mon, 06 Apr 2026 15:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Improper access control in FortiManager tracked as CVE-2026-29011. Detail page temporarily unavailable.</p>]]></description>
+    </item>
+  </channel>
+</rss>

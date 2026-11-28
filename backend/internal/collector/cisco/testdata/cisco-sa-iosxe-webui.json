@@ -1,0 +1,144 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "title": "Cisco IOS XE Software Web UI Multiple Vulnerabilities",
+    "aggregate_severity": {
+      "text": "Critical"
+    },
+    "publisher": {
+      "category": "vendor",
+      "name": "Cisco Product Security Incident Response Team (PSIRT)",
+      "namespace": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+    },
+    "tracking": {
+      "id": "cisco-sa-iosxe-webui-priv-esc-2026",
+      "status": "final",
+      "version": "1.2",
+      "initial_release_date": "2026-04-10T16:00:00Z",
+      "current_release_date": "2026-04-12T15:00:00Z"
+    },
+    "notes": [
+      {
+        "category": "summary",
+        "title": "Summary",
+        "text": "Multiple vulnerabilities in the web UI feature of Cisco IOS XE Software could allow an unauthenticated remote attacker to create an admin account and execute arbitrary commands."
+      },
+      {
+        "category": "details",
+        "title": "Vulnerable Products",
+        "text": "Cisco IOS XE Software devices with the HTTP or HTTPS Server feature enabled are affected."
+      }
+    ],
+    "references": [
+      {
+        "category": "self",
+        "summary": "Cisco Security Advisory: cisco-sa-iosxe-webui-priv-esc-2026",
+        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-iosxe-webui-priv-esc-2026"
+      }
+    ]
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Cisco",
+        "branches": [
+          {
+            "category": "product_family",
+            "name": "Cisco IOS XE Software",
+            "branches": [
+              {
+                "category": "product_name",
+                "name": "IOS XE",
+                "branches": [
+                  {
+                    "category": "product_version",
+                    "name": "17.9.3",
+                    "product": {
+                      "name": "Cisco IOS XE Software 17.9.3",
+                      "product_id": "CSAFPID-IOSXE-17.9.3",
+                      "product_identification_helper": {
+                        "cpe": "cpe:2.3:o:cisco:ios_xe:17.9.3:*:*:*:*:*:*:*"
+                      }
+                    }
+                  },
+                  {
+                    "category": "product_version",
+                    "name": "17.9.4a",
+                    "product": {
+                      "name": "Cisco IOS XE Software 17.9.4a",
+                      "product_id": "CSAFPID-IOSXE-17.9.4a",
+                      "product_identification_helper": {
+                        "cpe": "cpe:2.3:o:cisco:ios_xe:17.9.4a:*:*:*:*:*:*:*"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2026-20198",
+      "cwe": {
+        "id": "CWE-287",
+        "name": "Improper Authentication"
+      },
+      "product_status": {
+        "known_affected": ["CSAFPID-IOSXE-17.9.3"],
+        "fixed": ["CSAFPID-IOSXE-17.9.4a"]
+      },
+      "scores": [
+        {
+          "products": ["CSAFPID-IOSXE-17.9.3"],
+          "cvss_v3": {
+            "version": "3.1",
+            "baseScore": 10.0,
+            "baseSeverity": "CRITICAL",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Cisco has released free software updates (IOS XE 17.9.4a and later) that address these vulnerabilities.",
+          "url": "https://software.cisco.com/download/home",
+          "product_ids": ["CSAFPID-IOSXE-17.9.3"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Disable the HTTP Server feature on all internet-facing systems using 'no ip http server' and 'no ip http secure-server'.",
+          "product_ids": ["CSAFPID-IOSXE-17.9.3"]
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-20273",
+      "cwe": {
+        "id": "CWE-78",
+        "name": "OS Command Injection"
+      },
+      "product_status": {
+        "known_affected": ["CSAFPID-IOSXE-17.9.3"],
+        "fixed": ["CSAFPID-IOSXE-17.9.4a"]
+      },
+      "scores": [
+        {
+          "products": ["CSAFPID-IOSXE-17.9.3"],
+          "cvss_v3": {
+            "version": "3.1",
+            "baseScore": 7.2,
+            "baseSeverity": "HIGH",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "advisories": [
+    {
+      "advisoryId": "cisco-sa-iosxe-webui-priv-esc-2026",
+      "advisoryTitle": "Cisco IOS XE Software Web UI Multiple Vulnerabilities",
+      "bugIDs": ["CSCwh87343", "CSCwh87344"],
+      "cves": ["CVE-2026-20198", "CVE-2026-20273", "CVE-2026-20299"],
+      "cvssBaseScore": "10.0",
+      "cwe": ["CWE-287", "CWE-78"],
+      "sir": "Critical",
+      "publicationUrl": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-iosxe-webui-priv-esc-2026",
+      "firstFixed": ["17.9.4a"],
+      "productNames": ["Cisco IOS XE Software"],
+      "workarounds": "Restrict management interface access via infrastructure ACLs."
+    }
+  ]
+}

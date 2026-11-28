@@ -1,0 +1,24 @@
+{
+  "canonical_url": "{{BASE_URL}}/.well-known/csaf/provider-metadata.json",
+  "last_updated": "2026-04-10T12:00:00Z",
+  "metadata_version": "2.0",
+  "publisher": {
+    "category": "vendor",
+    "name": "Palo Alto Networks PSIRT",
+    "namespace": "https://security.paloaltonetworks.com"
+  },
+  "distributions": [
+    {
+      "directory_url": "{{BASE_URL}}/csaf/",
+      "rolie": {
+        "feeds": [
+          {
+            "summary": "All TLP:WHITE CSAF 2.0 Advisories",
+            "tlp_label": "WHITE",
+            "url": "{{BASE_URL}}/csaf/csaf-feed-tlp-white.json"
+          }
+        ]
+      }
+    }
+  ]
+}

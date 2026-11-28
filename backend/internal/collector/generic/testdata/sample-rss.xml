@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Custom Security Advisories RSS</title>
+    <link>https://security.example.org/advisories</link>
+    <description>Example vendor RSS 2.0 advisory feed</description>
+    <item>
+      <guid>https://security.example.org/advisories/EX-SA-2026-001</guid>
+      <title>EX-SA-2026-001: Remote Code Execution in EdgeProxy (CVE-2026-41001, CVE-2026-41002)</title>
+      <link>https://security.example.org/advisories/EX-SA-2026-001</link>
+      <pubDate>Thu, 09 Apr 2026 14:30:00 GMT</pubDate>
+      <category>EdgeProxy</category>
+      <category>RCE</category>
+      <description><![CDATA[<p>A <strong>critical</strong> flaw affects EdgeProxy.</p><p>Tracked as CVE-2026-41001 and cve-2026-41002.</p>]]></description>
+      <content:encoded><![CDATA[<h2>Summary</h2><p>Remote attackers can execute code via <code>/api/v1/sync</code>.</p><ul><li>Upgrade to <b>4.2.1</b></li><li>See <a href="https://security.example.org/patches/4.2.1">Patch Notes</a></li></ul>]]></content:encoded>
+    </item>
+    <item>
+      <guid>https://security.example.org/advisories/EX-SA-2026-002</guid>
+      <title>EX-SA-2026-002: Emerging Campaign Targeting Edge Devices</title>
+      <link>https://security.example.org/advisories/EX-SA-2026-002</link>
+      <pubDate>Tue, 07 Apr 2026 09:00:00 GMT</pubDate>
+      <category>Pre-CVE</category>
+      <description><![CDATA[<p>Active exploitation observed prior to CVE assignment. Restrict external access immediately.</p>]]></description>
+    </item>
+  </channel>
+</rss>

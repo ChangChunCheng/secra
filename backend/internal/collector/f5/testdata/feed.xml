@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>F5 Security Advisories</title>
+    <link>https://my.f5.com/manage/s/security-advisories</link>
+    <description>F5 Networks Security Advisories RSS Feed</description>
+    <item>
+      <guid>K000138542</guid>
+      <title>K000138542: BIG-IP Configuration Utility Vulnerability CVE-2026-46747</title>
+      <link>{{BASE_URL}}/manage/s/article/K000138542</link>
+      <pubDate>Thu, 09 Apr 2026 17:00:00 GMT</pubDate>
+      <description><![CDATA[<p>An authentication bypass vulnerability in BIG-IP Configuration utility may allow an unauthenticated attacker to execute arbitrary system commands.</p>]]></description>
+    </item>
+    <item>
+      <guid>K000141005</guid>
+      <title>K000141005: NGINX Plus HTTP/3 Processing Advisory</title>
+      <link>{{BASE_URL}}/manage/s/article/K000141005</link>
+      <pubDate>Tue, 07 Apr 2026 11:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Emerging issue under evaluation affecting NGINX Plus HTTP/3 streams.</p>]]></description>
+    </item>
+    <item>
+      <guid>K000139900</guid>
+      <title>K000139900: BIG-IQ REST Vulnerability CVE-2026-48100</title>
+      <link>{{BASE_URL}}/manage/s/article/K000139900</link>
+      <pubDate>Mon, 06 Apr 2026 08:00:00 GMT</pubDate>
+      <description><![CDATA[<p>Exposure in BIG-IQ REST API tracked as CVE-2026-48100.</p>]]></description>
+    </item>
+  </channel>
+</rss>
