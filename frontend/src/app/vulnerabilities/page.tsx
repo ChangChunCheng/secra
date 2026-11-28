@@ -1,11 +1,11 @@
-import { RoutePlaceholder } from '@/components/layout/RoutePlaceholder';
+import { Suspense } from 'react';
+import { LoadingPanel } from '@/components/intel/StatePanels';
+import { VulnerabilityExplorerView } from '@/components/intel/VulnerabilityExplorerView';
 
 export default function VulnerabilitiesPage() {
   return (
-    <RoutePlaceholder
-      titleKey="views.vulnerabilities.title"
-      subtitleKey="views.vulnerabilities.subtitle"
-      routePath="/vulnerabilities"
-    />
+    <Suspense fallback={<LoadingPanel rows={8} />}>
+      <VulnerabilityExplorerView />
+    </Suspense>
   );
 }
