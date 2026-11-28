@@ -1,0 +1,184 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "title": "PAN-OS: Multiple Vulnerabilities in GlobalProtect Gateway",
+    "aggregate_severity": {
+      "text": "Critical"
+    },
+    "publisher": {
+      "category": "vendor",
+      "name": "Palo Alto Networks PSIRT",
+      "namespace": "https://security.paloaltonetworks.com"
+    },
+    "tracking": {
+      "id": "PAN-SA-2026-0010",
+      "status": "final",
+      "version": "1.1",
+      "initial_release_date": "2026-04-08T16:00:00Z",
+      "current_release_date": "2026-04-09T18:30:00Z"
+    },
+    "notes": [
+      {
+        "category": "summary",
+        "title": "Summary",
+        "text": "An unauthenticated OS command injection vulnerability and a privilege escalation flaw affect PAN-OS GlobalProtect Gateway."
+      },
+      {
+        "category": "details",
+        "title": "Technical Details",
+        "text": "Exploitation allows an unauthenticated attacker to execute arbitrary commands with root privileges on the firewall."
+      },
+      {
+        "category": "legal_disclaimer",
+        "title": "Legal Notice",
+        "text": "Provided as-is."
+      }
+    ],
+    "references": [
+      {
+        "category": "self",
+        "summary": "Palo Alto Networks Security Advisory PAN-SA-2026-0010",
+        "url": "https://security.paloaltonetworks.com/PAN-SA-2026-0010"
+      },
+      {
+        "category": "external",
+        "summary": "CISA Alert",
+        "url": "https://www.cisa.gov/news-events/alerts/2026/04/09/pan-os"
+      }
+    ]
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Palo Alto Networks",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "PAN-OS",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": "vers:generic/>=11.1.0|<11.1.4",
+                "product": {
+                  "name": "Palo Alto Networks PAN-OS 11.1.0 through 11.1.3",
+                  "product_id": "PANOS-11.1-AFF",
+                  "product_identification_helper": {
+                    "cpe": "cpe:2.3:o:paloaltonetworks:pan-os:11.1.0:*:*:*:*:*:*:*"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "11.1.4",
+                "product": {
+                  "name": "Palo Alto Networks PAN-OS 11.1.4",
+                  "product_id": "PANOS-11.1.4-FIX",
+                  "product_identification_helper": {
+                    "cpe": "cpe:2.3:o:paloaltonetworks:pan-os:11.1.4:*:*:*:*:*:*:*"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "category": "product_name",
+            "name": "GlobalProtect App",
+            "branches": [
+              {
+                "category": "product_version",
+                "name": "6.2.1",
+                "product": {
+                  "name": "GlobalProtect App 6.2.1",
+                  "product_id": "GP-6.2.1",
+                  "product_identification_helper": {
+                    "purl": "pkg:generic/paloaltonetworks/globalprotect-app@6.2.1"
+                  }
+                }
+              },
+              {
+                "category": "product_version",
+                "name": "6.2.3",
+                "product": {
+                  "name": "GlobalProtect App 6.2.3",
+                  "product_id": "GP-6.2.3",
+                  "product_identification_helper": {
+                    "purl": "pkg:generic/paloaltonetworks/globalprotect-app@6.2.3"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2026-34001",
+      "cwe": {
+        "id": "CWE-78",
+        "name": "Improper Neutralization of Special Elements used in an OS Command"
+      },
+      "product_status": {
+        "known_affected": ["PANOS-11.1-AFF"],
+        "fixed": ["PANOS-11.1.4-FIX"]
+      },
+      "scores": [
+        {
+          "products": ["PANOS-11.1-AFF"],
+          "cvss_v4": {
+            "version": "4.0",
+            "baseScore": 9.9,
+            "baseSeverity": "CRITICAL",
+            "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H"
+          },
+          "cvss_v3": {
+            "version": "3.1",
+            "baseScore": 9.8,
+            "baseSeverity": "CRITICAL",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade PAN-OS to 11.1.4 or later.",
+          "url": "https://support.paloaltonetworks.com/downloads",
+          "product_ids": ["PANOS-11.1-AFF"]
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-34002",
+      "cwe": {
+        "id": "CWE-269",
+        "name": "Improper Privilege Management"
+      },
+      "product_status": {
+        "known_affected": ["GP-6.2.1"],
+        "fixed": ["GP-6.2.3"]
+      },
+      "scores": [
+        {
+          "products": ["GP-6.2.1"],
+          "cvss_v3": {
+            "version": "3.1",
+            "baseScore": 7.8,
+            "baseSeverity": "HIGH",
+            "vectorString": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "workaround",
+          "details": "Restrict GlobalProtect management portal access to trusted internal subnets.",
+          "product_ids": ["GP-6.2.1"]
+        }
+      ]
+    }
+  ]
+}

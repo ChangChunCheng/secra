@@ -1,0 +1,24 @@
+{
+  "canonical_url": "{{BASE_URL}}/CiscoSecurityAdvisory/provider-metadata.json",
+  "last_updated": "2026-04-12T16:00:00Z",
+  "metadata_version": "2.0",
+  "publisher": {
+    "category": "vendor",
+    "name": "Cisco Product Security Incident Response Team (PSIRT)",
+    "namespace": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x"
+  },
+  "distributions": [
+    {
+      "directory_url": "{{BASE_URL}}/CiscoSecurityAdvisory/",
+      "rolie": {
+        "feeds": [
+          {
+            "summary": "Cisco Security Advisories CSAF 2.0 Feed",
+            "tlp_label": "WHITE",
+            "url": "{{BASE_URL}}/CiscoSecurityAdvisory/csaf-feed-tlp-white.json"
+          }
+        ]
+      }
+    }
+  ]
+}

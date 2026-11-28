@@ -1,0 +1,19 @@
+{
+  "feed": {
+    "id": "cisco-csaf-feed-tlp-white",
+    "title": "Cisco Security Advisories",
+    "updated": "2026-04-12T16:00:00Z",
+    "entry": [
+      {
+        "id": "cisco-sa-iosxe-webui-priv-esc-2026",
+        "title": "Cisco IOS XE Software Web UI Multiple Vulnerabilities",
+        "published": "2026-04-10T16:00:00Z",
+        "updated": "2026-04-12T15:00:00Z",
+        "content": {
+          "type": "application/json",
+          "src": "{{BASE_URL}}/CiscoSecurityAdvisory/cisco-sa-iosxe-webui-priv-esc-2026.json"
+        }
+      }
+    ]
+  }
+}

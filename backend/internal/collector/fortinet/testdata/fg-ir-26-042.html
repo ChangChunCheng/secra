@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>PSIRT Advisories | FortiGuard - FG-IR-26-042</title>
+</head>
+<body>
+  <main>
+    <h1>FortiOS &amp; FortiProxy - Out-of-bound write in SSL VPN</h1>
+    <div class="meta">
+      <p><strong>IR Number:</strong> FG-IR-26-042</p>
+      <p><strong>Severity:</strong> Critical</p>
+      <p><strong>CVSSv3 Score:</strong> 9.8 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)</p>
+      <p><strong>CVE ID:</strong> CVE-2026-21762, CVE-2026-21763</p>
+      <p><strong>CWE:</strong> CWE-787</p>
+    </div>
+
+    <h2>Summary</h2>
+    <p>An out-of-bounds write vulnerability [CWE-787] in FortiOS and FortiProxy SSL VPN may allow a remote unauthenticated attacker to execute arbitrary code via specially crafted HTTP requests.</p>
+
+    <h2>Affected Products</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Affected</th>
+          <th>Solution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FortiOS 7.4</td>
+          <td>7.4.0 through 7.4.3</td>
+          <td>Upgrade to 7.4.4 or above</td>
+        </tr>
+        <tr>
+          <td>FortiOS 7.2</td>
+          <td>7.2.0 through 7.2.7</td>
+          <td>Upgrade to 7.2.8 or above</td>
+        </tr>
+        <tr>
+          <td>FortiProxy 7.4</td>
+          <td>7.4.0 through 7.4.2</td>
+          <td>Upgrade to 7.4.3 or above</td>
+        </tr>
+        <tr>
+          <td>FortiOS 7.6</td>
+          <td>Not affected</td>
+          <td>N/A</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Solutions</h2>
+    <p>Please upgrade to the fixed release versions listed in the table above using the <a href="https://support.fortinet.com/Download/FirmwareImages.aspx">Fortinet Support Portal</a>.</p>
+
+    <h2>Workarounds</h2>
+    <p>Disable SSL VPN on internet-facing interfaces until firmware upgrades are applied.</p>
+  </main>
+</body>
+</html>

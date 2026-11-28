@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>K000141005: NGINX Plus HTTP/3 Processing Advisory</title>
+</head>
+<body>
+  <article>
+    <h1>K000141005: NGINX Plus HTTP/3 Processing Advisory</h1>
+    <p><strong>Severity:</strong> High</p>
+    <p><strong>CVSS Score:</strong> 7.5 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H)</p>
+
+    <h2>Description</h2>
+    <p>Under certain HTTP/3 configurations, specially crafted QUIC frames can cause NGINX Plus worker processes to crash. CVE assignment is pending.</p>
+
+    <h2>Security Advisory Status</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Branch</th>
+          <th>Versions known to be vulnerable</th>
+          <th>Fixes introduced in</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>NGINX Plus</td>
+          <td>R31</td>
+          <td>R31 - R31 P1</td>
+          <td>R31 P2</td>
+        </tr>
+        <tr>
+          <td>NGINX Open Source</td>
+          <td>1.25.x</td>
+          <td>1.25.0 - 1.25.4</td>
+          <td>1.25.5</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Mitigation</h2>
+    <p>Temporarily disable HTTP/3 listeners until NGINX Plus R31 P2 is deployed.</p>
+  </article>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>K000138542: BIG-IP Configuration Utility Vulnerability CVE-2026-46747</title>
+</head>
+<body>
+  <article>
+    <h1>K000138542: BIG-IP Configuration Utility Vulnerability CVE-2026-46747</h1>
+    <div class="advisory-meta">
+      <p><strong>Article ID:</strong> K000138542</p>
+      <p><strong>Severity:</strong> Critical</p>
+      <p><strong>CVSS v3.1 Base Score:</strong> 9.8 (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H)</p>
+      <p><strong>CVE IDs:</strong> CVE-2026-46747, CVE-2026-46748</p>
+      <p><strong>CWE:</strong> CWE-287</p>
+    </div>
+
+    <h2>Description</h2>
+    <p>An authentication bypass vulnerability exists in the BIG-IP Configuration utility that allows an unauthenticated attacker with network access to execute arbitrary system commands.</p>
+
+    <h2>Security Advisory Status</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Branch</th>
+          <th>Versions known to be vulnerable</th>
+          <th>Fixes introduced in</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>BIG-IP (all modules)</td>
+          <td>17.x</td>
+          <td>17.1.0 - 17.1.1</td>
+          <td>17.1.2</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>16.x</td>
+          <td>16.1.0 - 16.1.4</td>
+          <td>16.1.5</td>
+        </tr>
+        <tr>
+          <td>BIG-IP LTM</td>
+          <td>15.x</td>
+          <td>15.1.0 - 15.1.10</td>
+          <td>15.1.10.4</td>
+        </tr>
+        <tr>
+          <td>BIG-IQ Centralized Management</td>
+          <td>8.x</td>
+          <td>None</td>
+          <td>Not applicable</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Recommended Actions</h2>
+    <p>Upgrade to a fixed BIG-IP release listed in the table above via <a href="https://my.f5.com/manage/s/downloads">MyF5 Downloads</a>.</p>
+
+    <h2>Mitigation</h2>
+    <p>Block Configuration utility access through self IP addresses and restrict management interface access to trusted administrative networks only.</p>
+  </article>
+</body>
+</html>

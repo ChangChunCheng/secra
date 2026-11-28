@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Custom Security Advisories Atom</title>
+  <id>urn:example:advisories:atom</id>
+  <updated>2026-04-10T08:00:00Z</updated>
+  <entry>
+    <id>ATOM-ADV-2026-77</id>
+    <title>ATOM-ADV-2026-77: Authentication Bypass in Gateway (CVE-2026-52001)</title>
+    <link rel="alternate" href="https://security.example.org/atom/ATOM-ADV-2026-77"/>
+    <published>2026-04-10T07:00:00Z</published>
+    <updated>2026-04-10T08:00:00Z</updated>
+    <category term="gateway"/>
+    <summary type="html">&lt;p&gt;Bypass vulnerability in &lt;em&gt;Gateway&lt;/em&gt; tracked as CVE-2026-52001.&lt;/p&gt;</summary>
+    <content type="html">&lt;h3&gt;Remediation&lt;/h3&gt;&lt;p&gt;Upgrade to version 3.1.0.&lt;/p&gt;</content>
+  </entry>
+</feed>
