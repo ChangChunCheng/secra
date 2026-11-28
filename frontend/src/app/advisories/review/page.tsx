@@ -1,11 +1,5 @@
-import { RoutePlaceholder } from '@/components/layout/RoutePlaceholder';
+import { ReviewQueueView } from '@/components/advisories/ReviewQueueView';
 
 export default function ReviewQueuePage() {
-  return (
-    <RoutePlaceholder
-      titleKey="views.reviewQueue.title"
-      subtitleKey="views.reviewQueue.subtitle"
-      routePath="/advisories/review"
-    />
-  );
+  return <ReviewQueueView />;
 }

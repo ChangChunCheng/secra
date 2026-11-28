@@ -1,11 +1,5 @@
-import { RoutePlaceholder } from '@/components/layout/RoutePlaceholder';
+import { SubmitAdvisoryView } from '@/components/advisories/SubmitAdvisoryView';
 
 export default function SubmitAdvisoryPage() {
-  return (
-    <RoutePlaceholder
-      titleKey="views.submitAdvisory.title"
-      subtitleKey="views.submitAdvisory.subtitle"
-      routePath="/advisories/submit"
-    />
-  );
+  return <SubmitAdvisoryView />;
 }
