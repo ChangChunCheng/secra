@@ -1,18 +1,28 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { apiSlice } from './features/apiSlice';
-import authReducer from './features/authSlice';
+import {
+  useDispatch,
+  useSelector,
+  useStore,
+  type TypedUseSelectorHook,
+} from 'react-redux';
+import authReducer from './slices/auth';
+import teamReducer from './slices/team';
+import uiReducer from './slices/ui';
 
 export const makeStore = () => {
   return configureStore({
     reducer: {
-      [apiSlice.reducerPath]: apiSlice.reducer,
       auth: authReducer,
+      team: teamReducer,
+      ui: uiReducer,
     },
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(apiSlice.middleware),
   });
 };
 
 export type AppStore = ReturnType<typeof makeStore>;
 export type RootState = ReturnType<AppStore['getState']>;
 export type AppDispatch = AppStore['dispatch'];
+
+export const useAppDispatch: () => AppDispatch = useDispatch;
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
+export const useAppStore: () => AppStore = useStore;
