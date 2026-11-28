@@ -1,21 +1,41 @@
 package auth
 
 import (
+	"fmt"
+
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/ChangChunCheng/secra/internal/domain"
 )
 
-// HashPassword 將明文密碼加密為 bcrypt hash。
-// cost 建議使用 bcrypt.DefaultCost (~10) 或更高 (如 12-14)。
+// DefaultBcryptCost is the bcrypt work factor used when hashing user passwords.
+const DefaultBcryptCost = bcrypt.DefaultCost
+
+// HashPassword hashes a plaintext password using bcrypt.
 func HashPassword(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if password == "" {
+		return "", fmt.Errorf("%w: password must not be empty", domain.ErrInvalidInput)
+	}
+	bytes, err := bcrypt.GenerateFromPassword([]byte(password), DefaultBcryptCost)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("hash password: %w", err)
 	}
 	return string(bytes), nil
 }
 
-// CheckPasswordHash 比對明文密碼與 bcrypt hash 是否相符。
-// 若不符會回傳錯誤。
+// VerifyPassword compares a plaintext password against a stored bcrypt hash.
+// Returns nil on match, or an error when verification fails.
+func VerifyPassword(password, hash string) error {
+	if password == "" || hash == "" {
+		return domain.ErrUnauthorized
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)); err != nil {
+		return domain.ErrUnauthorized
+	}
+	return nil
+}
+
+// CheckPasswordHash is a backward-compatible alias for VerifyPassword.
 func CheckPasswordHash(password, hash string) error {
-	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
+	return VerifyPassword(password, hash)
 }
