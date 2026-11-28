@@ -18,15 +18,33 @@ export interface TeamAlertsViewProps {
   routeSlug?: string;
 }
 
+function readTeamSlugFromLocation(): string {
+  if (typeof window === 'undefined') {
+    return '';
+  }
+  const match = /^\/teams\/([^/]+)\/alerts\/?$/.exec(window.location.pathname);
+  if (!match?.[1]) {
+    return '';
+  }
+  try {
+    return decodeURIComponent(match[1]).trim();
+  } catch {
+    return match[1].trim();
+  }
+}
+
 export function TeamAlertsView({ routeSlug }: TeamAlertsViewProps) {
   const { t } = useI18n();
   const dispatch = useAppDispatch();
   const { teams, activeTeamId, activeTeamSlug, activeTeamName } =
     useAppSelector((state) => state.team);
   const timezone = useAppSelector((state) => state.ui.timezone);
+  const effectiveRouteSlug = readTeamSlugFromLocation() || routeSlug;
 
   const resolvedTeam = useMemo(() => {
-    const decodedSlug = routeSlug ? decodeURIComponent(routeSlug) : '';
+    const decodedSlug = effectiveRouteSlug
+      ? decodeURIComponent(effectiveRouteSlug)
+      : '';
     if (decodedSlug && decodedSlug !== 'default') {
       const bySlug = teams.find((item) => item.teamSlug === decodedSlug);
       if (bySlug) {
@@ -45,7 +63,7 @@ export function TeamAlertsView({ routeSlug }: TeamAlertsViewProps) {
       };
     }
     return teams[0] ?? null;
-  }, [routeSlug, teams, activeTeamId, activeTeamSlug, activeTeamName]);
+  }, [effectiveRouteSlug, teams, activeTeamId, activeTeamSlug, activeTeamName]);
 
   useEffect(() => {
     if (

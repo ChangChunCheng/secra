@@ -1,365 +1,225 @@
-# SECRA (Security Resource Aggregator)
+# SECRA v2 — Security Resource Aggregator
 
-SECRA is a high-performance security vulnerability aggregation and subscription platform. It is designed to provide real-time, precise CVE monitoring and automated notification services for enterprises and developers.
+**SECRA (Security Resource Aggregator) v2** is a self-hosted enterprise **Vulnerability** & security **Advisory** intelligence platform featuring multi-region and vendor automated ingestion, **Team** **Asset** / SBOM **Exposure** matching, rule-driven multi-channel proactive alerting, and native LLM **Agent** (**MCP** + Protobuf/gRPC/REST) interfaces.
 
-> **Note:** This project is autonomously developed and maintained by a human developer commanding a **Gemini-based AI Agent**. Every line of code, architecture decision, and documentation was executed by the agent under strategic human direction.
+> Canonical domain vocabulary is defined in [`GLOSSARY.md`](./GLOSSARY.md). Full system architecture and design decisions are documented in [`docs/architecture.md`](./docs/architecture.md) and [`docs/adr/`](./docs/adr/).
 
-## 🚀 Core Features (v0.0.2-alpha)
+---
 
-- **Modernized Frontend-Backend Separation**: Next.js SPA frontend with Go REST API backend.
-- **Type-Safe API**: TypeScript types generated from Protobuf definitions.
+## Key Capabilities
 
-- **Unified Monolith Architecture**: Both HTTP (8081) and gRPC (50051) servers run within a single container, sharing a unified resource pool for maximum efficiency.
-- **Precise Asset Subscriptions**: Multi-dimensional subscription support for Vendors and Products.
-- **Intelligent Notification Engine**:
-  - **Batch Aggregation**: Prevents inbox flooding by consolidating large batches of new CVEs into a single, comprehensive alert email.
-  - **Scheduled Digests**: Supports timezone-aware digests sent at user-defined intervals (e.g., daily at 08:00 AM local time).
-- **Timezone Awareness**: Full support for localized timezones in both the Web UI and notification scheduling.
-- **Deterministic Stability**: Global stable ordering across all asset and vulnerability lists to ensure a consistent user experience.
+- **Multi-Region & Vendor Automated Collectors (Zero-Key Defaults)**:
+  - **Regional CERTs & Databases**: US (**NVD API v2**, **CISA KEV** & Advisories), EU (**ENISA EUVD**), JP (**JVN / JVNDB**), and TW (**TWCERT/CC**).
+  - **Enterprise Vendors**: **Cisco** (CSAF 2.0 + optional openVuln API), **Fortinet PSIRT**, and **F5 Security Advisories**.
+  - **Zero-Code Extensibility**: Built-in generic **CSAF 2.0 / ROLIE** (`csaf_2_0`) and **RSS / Atom** (`rss`, `atom`) **Collectors** configurable directly from the Admin Web UI.
+- **Dual-Entity Intelligence & Pre-CVE Support**:
+  - Clean separation between canonical **Vulnerabilities** (CVE-indexed **Dossiers** with configurable **Source** priority **Canonical Score**, CISA KEV / EPSS **Exploitation Signals**, and per-**Source** score matrices) and multi-source **Advisories**.
+  - Native **Pre-CVE Advisory** lifecycle for emerging/zero-day threats that automatically link to canonical **Vulnerabilities** once a CVE ID is published.
+  - Structured human & **Agent** Advisory submission with **Trust Tier** enforcement (`published` immediately vs **Review Queue** approval).
+- **Team Asset Inventory, SBOM Import & Exposure Matching**:
+  - Single-org **Teams** owning independent **Assets** (manual CRUD, CSV, JSON, and CycloneDX 1.4/1.5 SBOM import) while sharing the organization-wide intelligence corpus.
+  - Deterministic version-range matching (SemVer / vendor schemes, CPE, PURL, keyword fallback) classifying **Exposures** by **Match Confidence** (`confirmed_affected` vs `potential`), paired with inline **Triage Status** & **Triage Notes**.
+- **5-Channel Proactive Alerting**:
+  - **Team**-owned **Alert Rules** (severity, CISA KEV, region, source, **Match Confidence**, Pre-CVE) with batched immediate delivery or timezone-aware cron digests and significance-aware deduplication.
+  - Outbound **Notification Channels**: **Email (SMTP)**, **Slack** (Block Kit), **Microsoft Teams** (Adaptive Cards), **Discord** (Embeds), and generic **Webhook** with `X-SECRA-Signature: sha256=<hmac>`.
+- **Native Go MCP Server & Typed Protobuf APIs**:
+  - Single Go binary serving gRPC (`secra.v2.*` on `:50051`), gRPC-Gateway REST (`/api/v2/*` on `:8080`), and native Model Context Protocol (**MCP**) over both **Streamable HTTP** (`/mcp`) and **CLI stdio** (`secra mcp stdio`).
+  - Least-privilege **Scoped API Tokens** with one-time plaintext reveal, revocation, and immutable **Audit Logs** (including `mcp.tool.*` attribution).
+- **Tri-Lingual Enterprise Web UI (`zh-TW` / `en` / `ja`)**:
+  - Next.js 16 / React 19 / TypeScript console with automatic browser locale detection (`zh*` → `zh-TW`, `ja*` → `ja`, otherwise `en`) and 6 operational views: Intel Dashboard, Vulnerability/Advisory Explorer & CVE Dossier, Upload & Review Queue, Team Assets & Exposure, Alert Rules & Channels, and Admin & Agent Integrations.
+- **Zero-LLM Core & RAG-Ready Storage**:
+  - Deterministic ingestion, PostgreSQL 17 FTS + `pg_trgm` search, matching, and alerting with zero external LLM API dependencies, deployed on `pgvector/pgvector:pg17` with cleaned Markdown ready for Phase 2 hybrid RAG.
 
-## 🛠️ Quick Start
+---
+
+## Quick Start
 
 ### Prerequisites
 
 - Docker & Docker Compose
-- Make (optional, for convenience commands)
-- [Buf CLI](https://buf.build/docs/installation) (only for local development)
+- GNU Make (optional, for convenience commands)
 
-**Note:** Generated code from Protobuf (`.proto` files) is **not** committed to git. It is automatically generated during Docker builds and should be generated locally for development.
+### 1. Configure Environment
 
-### 1. Configuration
-Clone the template and configure your SMTP/Database settings:
 ```bash
 cp template.env .env
 ```
 
-**Key Configuration Options:**
+Edit `.env` to set production secrets (`POSTGRES_PASSWORD`, `JWT_SECRET`, `SECRA_ADMIN_PWD`) and optional API keys or SMTP credentials.
 
-<details>
-<summary>🗄️ <strong>Database Configuration</strong></summary>
+### 2. Launch the Stack
 
-```env
-# PostgreSQL Database Settings
-POSTGRES_USER=postgres          # Database username
-POSTGRES_PASSWORD=postgres      # Database password (⚠️ Change in production!)
-POSTGRES_DB=secra              # Database name
-POSTGRES_HOST=db               # Docker: use 'db' | Local dev: use 'localhost'
-POSTGRES_PORT=5432             # Internal port (no external mapping needed)
-```
-
-**Notes:**
-- Connection string is auto-constructed from these variables
-- Database port is **NOT exposed externally** by default (secure by design)
-- All services communicate via internal Docker network
-- For local development debugging, uncomment port mapping in `docker-compose.yml`
-
-**Debug Access (Optional):**
-```yaml
-# Uncomment in docker-compose.yml if needed:
-# db:
-#   ports:
-#     - "5432:5432"
-```
-
-</details>
-
-<details>
-<summary>📧 <strong>Email Notification Settings</strong></summary>
-
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-SMTP_FROM=noreply@secra.local
-SMTP_ENCRYPTION=STARTTLS     # Options: SSL, STARTTLS, NONE
-```
-
-</details>
-
-<details>
-<summary>⏰ <strong>CVE Import Scheduler</strong></summary>
-
-```env
-IMPORT_ENABLED=true           # Enable automatic CVE imports
-IMPORT_SCHEDULE=0 0 * * * *   # Cron format with seconds (default: hourly)
-```
-
-**Schedule Examples:**
-- `0 0 * * * *` - Every hour at :00 minutes (default)
-- `0 0 0 * * *` - Daily at midnight
-- `0 0 */6 * * *` - Every 6 hours
-- `0 30 2 * * *` - Daily at 2:30 AM
-
-</details>
-
-### 2. Launch System
-Deploy the full stack using Docker Compose:
-```bash
-make docker-up
-```
-
-**Access Points:**
-- **Frontend (Web UI)**: http://localhost (Port 80) - **唯一對外進入點**
-- **Backend API**: 通過 Frontend 反向代理訪問 `/api/v1/*`
-- **gRPC**: 內部服務通訊（不對外開放）
-
-**架構說明：**
-- ✅ 所有對外請求都通過 Frontend (Nginx) 統一入口
-- ✅ Backend 和 Database 僅在 Docker 內部網路通訊
-- ✅ 生產環境無需暴露內部服務端口
-- 🔧 開發調試需要時，可在 `docker-compose.yml` 中取消註釋相關 ports
-
-## 🎯 System Initialization & Operations
-
-### System Startup Behavior
-
-When you start SECRA for the first time, the system automatically:
-
-1. **Auto-Migration** (if `AUTO_MIGRATE=true` in `.env`, default: enabled)
-   - Checks for pending database migrations
-   - Applies all necessary schema updates
-   - Subsequent startups skip migrations if database is up-to-date
-   - Logs: `✅ All migrations already applied, skipping.`
-
-2. **Auto-Create Default Admin** (if database has no users)
-   - Creates admin account using credentials from `.env`:
-     - Username: `SECRA_ADMIN_USER` (default: `admin`)
-     - Password: `SECRA_ADMIN_PWD` (default: `admin`)
-   - Logs: `✅ Default admin user 'admin' created successfully`
-   - **⚠️ Change the default password in production!**
-
-**No manual CLI commands required for first startup!** Just run:
 ```bash
 docker compose up -d
 ```
 
-### Default Admin User
+On first startup, the backend automatically:
+1. Applies embedded v2 PostgreSQL schema migrations (`AUTO_MIGRATE=true`).
+2. Seeds all built-in regional and vendor **Sources**.
+3. Bootstraps the default Admin user (`SECRA_ADMIN_USER` / `SECRA_ADMIN_PWD`, defaulting to `admin` / `admin` — **change immediately in production**).
+4. Starts the fault-isolated **Collector** scheduler (`COLLECTOR_ENABLED=true`, initial backfill window `COLLECTOR_BACKFILL_DAYS=90`).
 
-| Field | Value | Source |
-|-------|-------|--------|
-| Username | `admin` | `SECRA_ADMIN_USER` in `.env` |
-| Password | `admin` | `SECRA_ADMIN_PWD` in `.env` |
-| Role | Admin | Auto-assigned |
-| Auto-Created | ✅ Yes | On first startup if no users exist |
+### 3. Access Points
 
-**Login Example:**
+| Service | Endpoint | Notes |
+| --- | --- | --- |
+| **Web UI** | `http://localhost` (Port `80`) | Unified Nginx ingress; default login `admin` / `admin` |
+| **REST API (v2)** | `http://localhost/api/v2/*` | Proxied through Nginx to `server:8080` |
+| **MCP (Streamable HTTP)** | `http://localhost/mcp` | Proxied through Nginx with streaming enabled (`proxy_buffering off`) |
+| **Health Probes** | `http://localhost/healthz`, `/readyz` | Backend liveness and DB readiness checks |
+| **gRPC API** | `server:50051` (optional host map `:50051`) | Internal Docker network by default; uncomment `ports` in `docker-compose.yml` to expose |
+
+---
+
+## Built-in Collector Matrix & Optional Keys
+
+All built-in **Collectors** operate out of the box with **zero API keys required**. Optional vendor/NVD credentials only increase rate limits or unlock enriched feeds.
+
+| Region / Group | Source Slug | Zero-Key Default Protocol | Optional Acceleration Key(s) | Initial Backfill |
+| --- | --- | --- | --- | --- |
+| **US** | `nvd` | NVD API v2 (`pubStartDate` / `lastModStartDate`) | `NVD_API_KEY` (50 req/30s vs 5 req/30s) | 90 days (CLI for full history) |
+| **US** | `cisa-kev` | CISA KEV public JSON catalog | None | Full catalog |
+| **US** | `cisa-advisories` | CISA CSAF / RSS Advisories | None | 90 days |
+| **EU** | `enisa-euvd` | ENISA EUVD public REST API | None | 90 days |
+| **JP** | `jvn` | MyJVN API / JVNDB RDF feed | None | 90 days |
+| **TW** | `twcert` | TWCERT/CC TVN RSS + rate-limited detail parser | None | 90 days / RSS window |
+| **Vendor** | `cisco` | Cisco public CSAF 2.0 feed | `CISCO_CLIENT_ID` + `CISCO_CLIENT_SECRET` (openVuln API) | 90 days |
+| **Vendor** | `fortinet` | Fortinet PSIRT RSS + isolated detail parser | None | 90 days |
+| **Vendor** | `f5` | F5 Security Advisories RSS/Feed + isolated parser | None | 90 days |
+| **Generic** | `csaf-generic` | Standards-compliant CSAF 2.0 / ROLIE (`csaf_2_0`) | Optional HTTP header/token (per-Source config) | Configurable |
+| **Generic** | `rss-generic` | Standard RSS 2.0 / Atom (`rss` / `atom`) + CVE extraction | Optional HTTP header/token (per-Source config) | Configurable |
+
+Additional vendor **CSAF 2.0** or **RSS/Atom** feeds can be added anytime in **Admin & Agent Integrations (`/admin`) → Collectors & Sources → Add Custom Source**.
+
+---
+
+## CLI Cheat Sheet (`secra`)
+
+Run inside the backend container with `docker compose exec server secra <command>` (or directly via the compiled `secra` binary):
+
 ```bash
-curl -X POST http://localhost:8081/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin"}'
-```
+# Database schema migrations
+docker compose exec server secra migrate up
+docker compose exec server secra migrate status
+docker compose exec server secra migrate down
 
-### CLI User Management
+# Historical Collector backfill (single Source or all enabled Sources)
+docker compose exec server secra backfill --source nvd --from 2025-01-01 --to 2025-12-31
+docker compose exec server secra backfill --all --days 90
 
-**Register a New User:**
-```bash
-docker compose exec server secra user register \
-  --username john \
-  --email john@example.com \
-  --password secretpass
-```
-
-**Reset User Password:**
-```bash
-docker compose exec server secra user reset-password \
-  -u john \
-  -p newpassword
-```
-
-**List All Users:**
-```bash
+# Local user management
+docker compose exec server secra user create --username alice --email alice@example.com --password 'ChangeMe!' --role analyst
 docker compose exec server secra user list
+docker compose exec server secra user reset-password --username alice --password 'NewPassword!'
+docker compose exec server secra user bootstrap-admin
+
+# Scoped API Token management (plaintext printed once)
+docker compose exec server secra token create --user admin --name "Claude SOC Agent" --scopes intel:read,assets:read,triage:write
+docker compose exec server secra token list
+docker compose exec server secra token revoke --id <token-uuid>
+
+# Native MCP stdio bridge (remote HTTP proxy or direct local Postgres mode)
+secra mcp stdio --url http://localhost/mcp --token secra_<your_token>
+secra mcp stdio --direct --token secra_<your_token>
+
+# Liveness probes (HTTP /healthz or gRPC grpc.health.v1.Health)
+docker compose exec server secra health check --type http
+docker compose exec server secra health check --type grpc
 ```
 
-**Update User Role:**
-```bash
-docker compose exec server secra user update-role \
-  --username john \
-  --role admin
+---
+
+## LLM Agent MCP Integration Guide
+
+Create a least-privilege **Scoped API Token** in the Web UI at **`/admin` → Scoped API Tokens & MCP** (which also provides one-click copy config generators pre-filled with your server origin and token), or via `secra token create`.
+
+### Option 1: Streamable HTTP MCP (Claude / Cursor / Gemini CLI)
+
+Connect remote MCP clients directly to `/mcp` using Bearer authentication:
+
+```json
+{
+  "mcpServers": {
+    "secra": {
+      "url": "http://localhost/mcp",
+      "headers": {
+        "Authorization": "Bearer secra_<YOUR_SCOPED_API_TOKEN>"
+      }
+    }
+  }
+}
 ```
 
-### Manual NVD Data Import
+### Option 2: Local CLI `stdio` MCP (Claude Desktop / Cursor)
 
-Import CVE data from the National Vulnerability Database:
+Run `secra mcp stdio` locally as a zero-config stdio bridge to your SECRA server:
 
-**Import Recent CVEs (recommended for testing):**
-```bash
-docker compose exec server secra import nvd v2 \
-  --start 2024-01-09 \
-  --end 2024-01-10 \
-  -f
+```json
+{
+  "mcpServers": {
+    "secra": {
+      "command": "secra",
+      "args": [
+        "mcp",
+        "stdio",
+        "--url",
+        "http://localhost/mcp",
+        "--token",
+        "secra_<YOUR_SCOPED_API_TOKEN>"
+      ]
+    }
+  }
+}
 ```
 
-**Import Historical Range:**
-```bash
-docker compose exec server secra import nvd v2 \
-  --start 2023-01-01 \
-  --end 2023-12-31
-```
+### Core MCP Tools & Scoped API Token Permissions
 
-**Parameters:**
-- `--start`: Start date in YYYY-MM-DD format (required)
-- `--end`: End date in YYYY-MM-DD format (optional, defaults to today)
-- `-f, --force`: Force re-import even if data exists
-- `--apikey`: NVD API key for higher rate limits (optional)
+| MCP Tool | Required Scope(s) | Capabilities |
+| --- | --- | --- |
+| `search_vulnerabilities` | `intel:read` | Full-text (`zh-TW` / `en` / `ja`) + structured filters (`severity`, `is_kev`, `region`, `source`, `vendor`, `product`, `published_after`). |
+| `get_cve_dossier` | `intel:read` | Returns consolidated CVE **Dossier** with **Canonical Score**, per-**Source** score matrix, regional/vendor timeline, affected packages, and **Team** triage. |
+| `list_advisories` | `intel:read` | Lists regional CERT, vendor, and manual **Advisories** including **Pre-CVE Advisories** (`has_cve=false`). |
+| `check_exposure` | `intel:read` (+ `assets:read` for Team inventory) | Evaluates **Exposure** for an ad-hoc `(vendor, product, version/CPE/PURL)` query or a **Team**'s entire **Asset** inventory. |
+| `submit_advisory` | `ingest:submit` or `ingest:publish` | Submits a structured **Advisory** honoring **Trust Tier** (`ingest:submit` → **Review Queue**, `ingest:publish` → immediate publication). |
+| `update_triage_status` | `triage:write` | Updates **Team** **Triage Status** (`new` / `investigating` / `mitigated` / `ignored`) and appends an **Agent**-attributed **Triage Note**. |
 
-**Note:** Without an API key, imports are rate-limited by NVD. Request a free API key at: https://nvd.nist.gov/developers/request-an-api-key
+> Additional **Scoped API Token** scopes: `assets:read` (read Team Assets & Exposures), `assets:write` (create/sync Assets & SBOMs), and `admin` (manage Sources, Collectors, Users, Teams, and Tokens). Every MCP invocation is recorded in immutable **Audit Logs** (`mcp.tool.<name>`).
 
-### Automated CVE Import Scheduler
+---
 
-SECRA includes an **automated scheduler** that periodically imports new CVEs from configured sources (currently NVD), eliminating the need for manual CLI imports in production.
-
-**Key Features:**
-- ✅ **Automatic Scheduled Imports**: Runs at configurable intervals (default: hourly)
-- ✅ **Auto-Backfill on Startup**: Automatically imports missing CVEs since last successful run
-- ✅ **Import History Tracking**: All import jobs logged in `import_jobs` table
-- ✅ **Extensible Architecture**: Easy to add new CVE sources (OSV, GitHub Advisories, etc.)
-- ✅ **Rate Limiting**: Respects API rate limits with daily chunking
-
-**Configuration:**
-
-The scheduler is configured via environment variables in `.env`:
-
-```env
-# CVE Import Scheduler Settings
-IMPORT_ENABLED=true                    # Enable/disable scheduler (default: true)
-IMPORT_SCHEDULE=0 0 * * * *            # Cron format with seconds (default: every hour)
-```
-
-**Cron Format:** `seconds minutes hours day month weekday`
-
-**Common Schedule Examples:**
-
-| Schedule | Cron Expression | Description |
-|----------|-----------------|-------------|
-| Every hour | `0 0 * * * *` | Runs at :00 of every hour |
-| Every 6 hours | `0 0 */6 * * *` | Runs at 00:00, 06:00, 12:00, 18:00 |
-| Daily at 2:30 AM | `0 30 2 * * *` | Runs once per day at 02:30 |
-| Twice daily | `0 0 9,21 * * *` | Runs at 09:00 and 21:00 |
-
-**Scheduler Behavior:**
-
-1. **On Server Startup:**
-   - Checks last successful import date for each source
-   - Automatically imports all missing days since then (backfill)
-   - Example: If server was offline for 3 days, it imports those 3 days' CVEs on startup
-
-2. **During Scheduled Runs:**
-   - Imports CVEs for the current day
-   - Records job status in `import_jobs` table
-   - Continues on next schedule even if a job fails
-
-**Disable Scheduler:**
-
-To disable automatic imports (for testing or manual control):
-```env
-IMPORT_ENABLED=false
-```
-
-Then use manual CLI imports as needed.
-
-**Monitor Import History:**
-
-View import job history via database query:
-```sql
-SELECT * FROM import_jobs 
-ORDER BY start_time DESC 
-LIMIT 10;
-```
-
-Or check server logs:
-```bash
-docker compose logs -f server | grep "NVD"
-```
-
-## 💾 Backup & Restore
-
-**Quick Start:**
+## Development & Testing
 
 ```bash
-# Create backup (auto-generates: secra_<version>_<timestamp>.tar.gz)
-docker compose exec server secra backup create -d /tmp
-docker cp secra-server:/tmp/secra_v0.0.2-alpha_20240315_143022.tar.gz ./backups/
+# 1. Lint & regenerate Go, OpenAPI, and TypeScript code from api/v2/*.proto
+make proto
 
-# Restore from backup (copy file to container first)
-docker cp ./backups/secra_v0.0.2-alpha_20240315_143022.tar.gz secra-server:/tmp/
-docker compose exec server secra backup restore /tmp/secra_v0.0.2-alpha_20240315_143022.tar.gz
+# 2. Run all backend & frontend unit/component tests
+make test
+
+# 3. Build backend binaries and frontend static bundle
+make build
+
+# 4. Frontend-only checks (inside frontend/)
+cd frontend
+npm run check:i18n
+npm test
+npm run typecheck
+npm run lint
+SKIP_PROTO_GEN=true npm run build
 ```
 
-**Recommended: Use Volume Mount for Direct Access**
+For full-stack end-to-end verification (Docker Compose stack + API/MCP/Playwright checks), see [`tests/e2e/`](./tests/e2e/).
 
-Add to `docker-compose.yml`:
-```yaml
-services:
-  server:
-    volumes:
-      - ./backups:/backups:rw
-```
+---
 
-Then backup and restore directly:
-```bash
-# Backup - files appear immediately in ./backups/
-docker compose exec server secra backup create -d /backups
+## Documentation
 
-# Restore - access files directly
-docker compose exec server secra backup restore /backups/secra_v0.0.2-alpha_20240315_143022.tar.gz
-```
+- [`GLOSSARY.md`](./GLOSSARY.md) — Canonical domain vocabulary across UI, API, and code
+- [`docs/architecture.md`](./docs/architecture.md) — SECRA v2 architecture, data model, Collector contract, and MCP spec
+- [`docs/adr/`](./docs/adr/) — Architectural Decision Records
+- [`docs/MILESTONES.md`](./docs/MILESTONES.md) — M1–M5 development plan and workstream breakdown
+- [`docs/GIT_WORKFLOW.md`](./docs/GIT_WORKFLOW.md) — Conventional Commits & branching guide
 
-**What's Backed Up:**
-- CVE data: Sources, CVEs, references, weaknesses, products (17 tables total)
-- Security data: Vendors and products catalog
-- User data: Accounts, roles, OAuth accounts, subscriptions
-- System data: Severity levels, target types, daily statistics
-- Format: Parquet-based compressed tar.gz for efficiency
+## License
 
-**Key Features:**
-- ✅ Auto-generated filename with version and timestamp
-- ✅ Automatic UUID v5 migration for data consistency
-- ✅ Conflict-safe restore (no duplicates, uses UPSERT)
-- ✅ Complete data integrity with all relationships
-- ✅ Pure CLI - no shell script dependencies
-
-**⚠️ Important Notes:**
-- Database schema must match backup version (run migrations first if needed)
-- Large databases may take several minutes to backup/restore
-- Regular backup schedule recommended (see backend README for cron setup)
-
-📖 **For detailed documentation, troubleshooting, and best practices, see [backend/README.md - Backup & Restore](backend/README.md#-backup--restore)**
-
-│   ├── tests/                  # Backend tests
-│   ├── go.mod                  # Go dependencies
-│   ├── Dockerfile              # Backend container image
-│   └── Makefile                # Backend build commands
-│
-├── frontend/                   # Next.js frontend application
-│   ├── src/                    # Frontend source code
-│   │   ├── app/                # Next.js pages
-│   │   ├── components/         # React components
-│   │   └── lib/                # State management
-│   ├── tests/                  # Frontend tests (planned)
-│   ├── Dockerfile              # Frontend container image
-│   └── package.json
-│
-├── api/                        # Shared API definitions
-│   └── v1/*.proto              # Protobuf schemas
-│
-├── docs/                       # Project documentation
-├── tests/e2e/                  # End-to-end tests (planned)
-├── docker-compose.yml          # Service orchestration
-└── Makefile                    # Root-level commands
-```
-
-**📖 Detailed Documentation:**
-- [Backend README](backend/README.md) - Backend architecture, API, CLI, testing
-- [Frontend README](frontend/README.md) - Frontend setup, components, state management
-- [API README](api/README.md) - Protobuf definitions, code generation, API specs
-
-## 🧪 Testing Notifications
-Trigger a batch import to verify subscription matching and email aggregation:
-```bash
-docker compose exec server secra import nvd v2 --start 2024-01-09 --end 2024-01-10 -f
-```
-
-## 📄 License
-[LICENSE](LICENSE)
+[LICENSE](./LICENSE)

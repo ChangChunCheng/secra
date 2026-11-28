@@ -40,6 +40,21 @@ export interface CveDossierViewProps {
   initialCveId: string;
 }
 
+function readCveIdFromLocation(): string {
+  if (typeof window === 'undefined') {
+    return '';
+  }
+  const match = /^\/vulnerabilities\/([^/]+)\/?$/.exec(window.location.pathname);
+  if (!match?.[1]) {
+    return '';
+  }
+  try {
+    return decodeURIComponent(match[1]).trim();
+  } catch {
+    return match[1].trim();
+  }
+}
+
 export function CveDossierView({ initialCveId }: CveDossierViewProps) {
   const { t, locale } = useI18n();
   const searchParams = useSearchParams();
@@ -49,7 +64,10 @@ export function CveDossierView({ initialCveId }: CveDossierViewProps) {
   const timezone = useAppSelector((state) => state.ui.timezone);
 
   const queryCve = searchParams.get('cve');
-  const effectiveCveId = decodeURIComponent(queryCve || initialCveId || '').trim();
+  const locationCve = readCveIdFromLocation();
+  const effectiveCveId = decodeURIComponent(
+    queryCve || locationCve || initialCveId || '',
+  ).trim();
 
   const [dossier, setDossier] = useState<CVEDossier | null>(null);
   const [loading, setLoading] = useState(true);
