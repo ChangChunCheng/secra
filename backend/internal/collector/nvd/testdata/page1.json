@@ -1,0 +1,200 @@
+{
+  "resultsPerPage": 2,
+  "startIndex": 0,
+  "totalResults": 4,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "timestamp": "2025-02-15T12:00:00.000",
+  "vulnerabilities": [
+    {
+      "cve": {
+        "id": "CVE-2025-12345",
+        "sourceIdentifier": "psirt@example.com",
+        "published": "2025-02-10T10:15:00.000",
+        "lastModified": "2025-02-12T18:30:00.500",
+        "vulnStatus": "Analyzed",
+        "descriptions": [
+          {
+            "lang": "es",
+            "value": "Desbordamiento de b\u00fafer en Example Gateway permite ejecuci\u00f3n remota de c\u00f3digo."
+          },
+          {
+            "lang": "en",
+            "value": "A stack-based buffer overflow in Example Corp Edge Gateway allows unauthenticated remote attackers to execute arbitrary code via crafted HTTP headers. Fixed in firmware 2.4.1."
+          }
+        ],
+        "metrics": {
+          "cvssMetricV31": [
+            {
+              "source": "psirt@example.com",
+              "type": "Secondary",
+              "cvssData": {
+                "version": "3.1",
+                "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "baseScore": 8.1,
+                "baseSeverity": "HIGH"
+              }
+            },
+            {
+              "source": "nvd@nist.gov",
+              "type": "Primary",
+              "cvssData": {
+                "version": "3.1",
+                "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "baseScore": 9.8,
+                "baseSeverity": "CRITICAL"
+              }
+            }
+          ],
+          "cvssMetricV40": [
+            {
+              "source": "psirt@example.com",
+              "type": "Secondary",
+              "cvssData": {
+                "version": "4.0",
+                "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+                "baseScore": 9.3,
+                "baseSeverity": "CRITICAL"
+              }
+            }
+          ]
+        },
+        "weaknesses": [
+          {
+            "source": "nvd@nist.gov",
+            "type": "Primary",
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-787"
+              },
+              {
+                "lang": "en",
+                "value": "NVD-CWE-noinfo"
+              }
+            ]
+          },
+          {
+            "source": "psirt@example.com",
+            "type": "Secondary",
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-121"
+              }
+            ]
+          }
+        ],
+        "configurations": [
+          {
+            "operator": "AND",
+            "nodes": [
+              {
+                "operator": "OR",
+                "negate": false,
+                "cpeMatch": [
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:example_corp:edge_gateway:*:*:*:*:*:*:*:*",
+                    "versionStartIncluding": "2.0.0",
+                    "versionEndExcluding": "2.4.1",
+                    "matchCriteriaId": "11111111-1111-1111-1111-111111111111"
+                  },
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:o:example_corp:gateway\\:os:*:*:*:*:*:*:*:*",
+                    "versionStartExcluding": "1.0.0",
+                    "versionEndIncluding": "1.9.5",
+                    "matchCriteriaId": "22222222-2222-2222-2222-222222222222"
+                  },
+                  {
+                    "vulnerable": false,
+                    "criteria": "cpe:2.3:h:example_corp:edge_appliance_x1:-:*:*:*:*:*:*:*",
+                    "matchCriteriaId": "33333333-3333-3333-3333-333333333333"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "references": [
+          {
+            "url": "https://security.example.com/advisories/2025-001",
+            "source": "psirt@example.com",
+            "tags": ["Vendor Advisory", "Patch"]
+          },
+          {
+            "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+            "source": "nvd@nist.gov",
+            "tags": ["Third Party Advisory", "US Government Resource"]
+          }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2025-12346",
+        "sourceIdentifier": "cve@mitre.org",
+        "published": "2025-02-11T08:00:00.000",
+        "lastModified": "2025-02-13T09:15:00.000",
+        "vulnStatus": "Modified",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Improper neutralization of SQL commands in Acme Portal 3.5.0 allows authenticated users to read database tables."
+          }
+        ],
+        "metrics": {
+          "cvssMetricV30": [
+            {
+              "source": "nvd@nist.gov",
+              "type": "Primary",
+              "cvssData": {
+                "version": "3.0",
+                "vectorString": "CVSS:3.0/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+                "baseScore": 6.5,
+                "baseSeverity": "MEDIUM"
+              }
+            }
+          ]
+        },
+        "weaknesses": [
+          {
+            "source": "nvd@nist.gov",
+            "type": "Primary",
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-89"
+              }
+            ]
+          }
+        ],
+        "configurations": [
+          {
+            "nodes": [
+              {
+                "operator": "OR",
+                "negate": false,
+                "cpeMatch": [
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:acme:portal:3.5.0:*:*:*:*:*:*:*",
+                    "matchCriteriaId": "44444444-4444-4444-4444-444444444444"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "references": [
+          {
+            "url": "https://acme.example.com/security/sqli",
+            "source": "cve@mitre.org",
+            "tags": ["Mitigation"]
+          }
+        ]
+      }
+    }
+  ]
+}

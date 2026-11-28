@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>CISA Cybersecurity Advisories</title>
+    <link>https://www.cisa.gov/news-events/cybersecurity-advisories</link>
+    <description>Official CISA Cybersecurity Advisories, Alerts, and ICS Advisories</description>
+    <item>
+      <title>ICSA-25-045-01: Siemens SCALANCE Industrial Switches</title>
+      <link>https://www.cisa.gov/news-events/ics-advisories/icsa-25-045-01</link>
+      <guid isPermaLink="true">https://www.cisa.gov/news-events/ics-advisories/icsa-25-045-01</guid>
+      <pubDate>Fri, 14 Feb 2025 12:00:00 +0000</pubDate>
+      <category>ICS Advisory</category>
+      <description><![CDATA[
+        <p><strong>Risk Evaluation</strong>: Successful exploitation of these vulnerabilities in Siemens SCALANCE switches (CVE-2025-20001) could allow remote code execution.</p>
+        <p>Download machine-readable <a href="__BASE_URL__/csaf/icsa-25-045-01.json">CSAF 2.0 JSON</a>.</p>
+      ]]></description>
+    </item>
+    <item>
+      <title>AA25-123A: Threat Actors Exploiting Edge Network Appliances</title>
+      <link>https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-123a</link>
+      <guid isPermaLink="true">https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-123a</guid>
+      <pubDate>Thu, 13 Feb 2025 16:30:00 +0000</pubDate>
+      <category>Cybersecurity Advisory</category>
+      <category>Alert</category>
+      <description><![CDATA[
+        <h2>Overview</h2>
+        <p>CISA and partner agencies observed active exploitation of <strong>CVE-2025-0282</strong> and <strong>CVE-2024-55591</strong> across perimeter VPN and firewall appliances.</p>
+        <ul>
+          <li>Apply vendor security patches immediately.</li>
+          <li>Hunt for unauthorized webshells using <a href="https://www.cisa.gov/resources-tools/hunt-guide">CISA Hunt Guide</a>.</li>
+        </ul>
+      ]]></description>
+    </item>
+    <item>
+      <title>CISA Urgent Notice: Emerging Zero-Day Exploitation Against Enterprise Edge Routers</title>
+      <link>https://www.cisa.gov/news-events/alerts/2025/02/12/emerging-zero-day-edge-routers</link>
+      <guid isPermaLink="true">https://www.cisa.gov/news-events/alerts/2025/02/12/emerging-zero-day-edge-routers</guid>
+      <pubDate>Wed, 12 Feb 2025 09:00:00 +0000</pubDate>
+      <category>Alert</category>
+      <description><![CDATA[
+        <p>CISA is investigating active exploitation of an unpatched authentication flaw affecting enterprise edge routers. No CVE identifier has been assigned yet.</p>
+        <p>Administrators should disable WAN management interfaces until vendor patches are released.</p>
+      ]]></description>
+    </item>
+  </channel>
+</rss>

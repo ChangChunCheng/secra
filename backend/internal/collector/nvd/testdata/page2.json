@@ -1,0 +1,119 @@
+{
+  "resultsPerPage": 2,
+  "startIndex": 2,
+  "totalResults": 4,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "timestamp": "2025-02-15T12:00:01.000",
+  "vulnerabilities": [
+    {
+      "cve": {
+        "id": "CVE-2025-12347",
+        "sourceIdentifier": "cna@vendor.org",
+        "published": "2025-02-12T12:00:00.000",
+        "lastModified": "2025-02-14T22:45:00.000",
+        "vulnStatus": "Analyzed",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Authentication bypass in CloudSync API allows privilege escalation via forged JWT tokens."
+          }
+        ],
+        "metrics": {
+          "cvssMetricV40": [
+            {
+              "source": "cna@vendor.org",
+              "type": "Primary",
+              "cvssData": {
+                "version": "4.0",
+                "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+                "baseScore": 9.2,
+                "baseSeverity": "CRITICAL"
+              }
+            }
+          ]
+        },
+        "weaknesses": [
+          {
+            "source": "cna@vendor.org",
+            "type": "Primary",
+            "description": [
+              {
+                "lang": "en",
+                "value": "CWE-287"
+              }
+            ]
+          }
+        ],
+        "configurations": [
+          {
+            "nodes": [
+              {
+                "operator": "OR",
+                "negate": false,
+                "cpeMatch": [
+                  {
+                    "vulnerable": true,
+                    "criteria": "cpe:2.3:a:cloudsync:api_server:*:*:*:*:*:*:*:*",
+                    "versionEndExcluding": "4.2.0",
+                    "matchCriteriaId": "55555555-5555-5555-5555-555555555555"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "references": [
+          {
+            "url": "https://cloudsync.example.org/advisories/jwt-bypass",
+            "source": "cna@vendor.org",
+            "tags": ["Vendor Advisory"]
+          }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2019-99999",
+        "sourceIdentifier": "cve@mitre.org",
+        "published": "2019-06-01T00:00:00.000",
+        "lastModified": "2025-02-14T20:00:00.000",
+        "vulnStatus": "Analyzed",
+        "descriptions": [
+          {
+            "lang": "en",
+            "value": "Legacy daemon denial of service via malformed UDP packet."
+          }
+        ],
+        "metrics": {
+          "cvssMetricV2": [
+            {
+              "source": "nvd@nist.gov",
+              "type": "Primary",
+              "cvssData": {
+                "version": "2.0",
+                "vectorString": "AV:N/AC:L/Au:N/C:N/I:N/A:P",
+                "baseScore": 5.0
+              },
+              "baseSeverity": "MEDIUM"
+            }
+          ]
+        },
+        "weaknesses": [
+          {
+            "source": "nvd@nist.gov",
+            "type": "Primary",
+            "description": [
+              {
+                "lang": "en",
+                "value": "NVD-CWE-Other"
+              }
+            ]
+          }
+        ],
+        "configurations": [],
+        "references": []
+      }
+    }
+  ]
+}
