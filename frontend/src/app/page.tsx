@@ -1,11 +1,5 @@
-import { RoutePlaceholder } from '@/components/layout/RoutePlaceholder';
+import { DashboardView } from '@/components/intel/DashboardView';
 
 export default function DashboardPage() {
-  return (
-    <RoutePlaceholder
-      titleKey="views.dashboard.title"
-      subtitleKey="views.dashboard.subtitle"
-      routePath="/"
-    />
-  );
+  return <DashboardView />;
 }
