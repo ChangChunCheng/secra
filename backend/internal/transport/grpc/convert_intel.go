@@ -253,7 +253,7 @@ func uuidPtrToString(id *uuid.UUID) string {
 	return id.String()
 }
 
-func parseOptionalUUID(raw string) (*uuid.UUID, error) {
+func parseOptionalIntelUUID(raw string) (*uuid.UUID, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return nil, nil

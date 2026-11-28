@@ -1,4 +1,4 @@
-package grpc_test
+package grpctransport_test
 
 import (
 	"context"
