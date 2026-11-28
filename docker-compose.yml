@@ -1,19 +1,19 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg17
     container_name: secra-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-secra}
-    # Port mapping removed - internal services communicate via Docker network
+    # Port mapping disabled by default; internal services communicate over Docker network.
     # Uncomment for local development/debugging:
     # ports:
     #   - "5432:5432"
     volumes:
       - secra_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-secra}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -31,21 +31,24 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Port mapping removed - frontend proxies all requests
-    # Uncomment for local development/debugging:
+    expose:
+      - "8080"  # HTTP REST (/api/v2) and Streamable HTTP MCP (/mcp)
+      - "50051" # gRPC (secra.v2.*)
+    # Uncomment to expose gRPC or HTTP directly on the host:
     # ports:
     #   - "50051:50051" # gRPC
-    #   - "8081:8080"   # REST API
+    #   - "8080:8080"   # HTTP REST (/api/v2) + MCP (/mcp)
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
-      # PostgreSQL connection is auto-constructed from POSTGRES_* variables
       - POSTGRES_HOST=db
+      - POSTGRES_PORT=${POSTGRES_PORT:-5432}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
       - POSTGRES_DB=${POSTGRES_DB:-secra}
-      - GRPC_PORT=:50051
-      - HTTP_PORT=:8080
+      - GRPC_PORT=${GRPC_PORT:-:50051}
+      - HTTP_PORT=${HTTP_PORT:-:8080}
     healthcheck:
       test: ["CMD", "secra", "health", "check", "--type", "http"]
       interval: 10s
@@ -58,9 +61,9 @@ services:
       dockerfile: frontend/Dockerfile
     container_name: secra-frontend
     ports:
-      - "80:80"  # Unified Entry Point - Only external access point
+      - "80:80" # Unified ingress for Web UI, /api/v2, and /mcp
     environment:
-      - NEXT_PUBLIC_API_URL=/api/v1
+      - NEXT_PUBLIC_API_URL=/api/v2
     depends_on:
       - server
 
