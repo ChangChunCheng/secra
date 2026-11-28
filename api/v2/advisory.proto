@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package secra.v2;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "v2/common.proto";
+
+option go_package = "github.com/ChangChunCheng/secra/api/gen/v2;secrav2";
+
+// Security notice published by a single Source (CERT, vendor, user, or Agent).
+// May reference zero (Pre-CVE Advisory), one, or many Vulnerabilities.
+message Advisory {
+  string id = 1;
+  string source_id = 2;
+  string source_slug = 3;
+  string source_name = 4;
+  string external_id = 5;
+  string region = 6;
+  string title = 7;
+  string summary = 8;
+  string content_markdown = 9;
+  string source_url = 10;
+  Severity severity = 11;
+  optional double cvss_score = 12;
+  string cvss_vector = 13;
+  string remediation = 14;
+  TrustTier trust_tier = 15;
+  ReviewStatus review_status = 16;
+  string review_reason = 17;
+  string submitted_by_type = 18;
+  string submitted_by_id = 19;
+  string submitted_by_name = 20;
+  string reviewed_by_id = 21;
+  repeated string cve_ids = 22;
+  repeated AffectedPackage affected_packages = 23;
+  repeated AdvisoryReference references = 24;
+  repeated string tags = 25;
+  google.protobuf.Timestamp published_at = 26;
+  google.protobuf.Timestamp updated_at = 27;
+  google.protobuf.Timestamp created_at = 28;
+}
+
+message ListAdvisoriesRequest {
+  string query = 1;
+  string region = 2;
+  string source_slug = 3;
+  Severity severity = 4;
+  ReviewStatus review_status = 5;
+  // Set to false to list Pre-CVE Advisories without linked CVE IDs.
+  optional bool has_cve = 6;
+  google.protobuf.Timestamp published_after = 7;
+  google.protobuf.Timestamp published_before = 8;
+  PageRequest page = 9;
+}
+
+message ListAdvisoriesResponse {
+  repeated Advisory advisories = 1;
+  PageResponse page = 2;
+}
+
+message GetAdvisoryRequest {
+  string id = 1;
+}
+
+message GetAdvisoryResponse {
+  Advisory advisory = 1;
+}
+
+message SubmitAdvisoryRequest {
+  // Optional external identifier; generated automatically when omitted.
+  string external_id = 1;
+  string title = 2;
+  string summary = 3;
+  string content_markdown = 4;
+  string source_url = 5;
+  string region = 6;
+  repeated string cve_ids = 7;
+  repeated AffectedPackage affected_packages = 8;
+  repeated AdvisoryReference references = 9;
+  Severity severity = 10;
+  optional double cvss_score = 11;
+  string cvss_vector = 12;
+  string remediation = 13;
+  repeated string tags = 14;
+  google.protobuf.Timestamp published_at = 15;
+}
+
+message SubmitAdvisoryResponse {
+  Advisory advisory = 1;
+}
+
+message ReviewAdvisoryRequest {
+  string id = 1;
+  // True approves and publishes the Advisory; false rejects it.
+  bool approve = 2;
+  string reason = 3;
+}
+
+message ReviewAdvisoryResponse {
+  Advisory advisory = 1;
+}
+
+message ListReviewQueueRequest {
+  string region = 1;
+  Severity severity = 2;
+  PageRequest page = 3;
+}
+
+message ListReviewQueueResponse {
+  repeated Advisory advisories = 1;
+  PageResponse page = 2;
+}
+
+service AdvisoryService {
+  rpc ListAdvisories(ListAdvisoriesRequest) returns (ListAdvisoriesResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/advisories"
+    };
+  }
+
+  rpc GetAdvisory(GetAdvisoryRequest) returns (GetAdvisoryResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/advisories/{id}"
+    };
+  }
+
+  rpc SubmitAdvisory(SubmitAdvisoryRequest) returns (SubmitAdvisoryResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/advisories"
+      body: "*"
+    };
+  }
+
+  rpc ReviewAdvisory(ReviewAdvisoryRequest) returns (ReviewAdvisoryResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/advisories/{id}/review"
+      body: "*"
+    };
+  }
+
+  rpc ListReviewQueue(ListReviewQueueRequest) returns (ListReviewQueueResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/advisories/review-queue"
+    };
+  }
+}

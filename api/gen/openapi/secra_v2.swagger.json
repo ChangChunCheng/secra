@@ -1,0 +1,5181 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "SECRA v2 API",
+    "description": "Self-hosted enterprise Vulnerability \u0026 Advisory intelligence platform with team Asset Exposure matching, Alerting, and Agent interfaces.",
+    "version": "2.0.0"
+  },
+  "tags": [
+    {
+      "name": "AdvisoryService"
+    },
+    {
+      "name": "AlertService"
+    },
+    {
+      "name": "AssetService"
+    },
+    {
+      "name": "AuthService"
+    },
+    {
+      "name": "SourceService"
+    },
+    {
+      "name": "TeamService"
+    },
+    {
+      "name": "VulnerabilityService"
+    }
+  ],
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v2/advisories": {
+      "get": {
+        "operationId": "AdvisoryService_ListAdvisories",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListAdvisoriesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sourceSlug",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "SEVERITY_UNSPECIFIED",
+              "SEVERITY_CRITICAL",
+              "SEVERITY_HIGH",
+              "SEVERITY_MEDIUM",
+              "SEVERITY_LOW",
+              "SEVERITY_INFO",
+              "SEVERITY_UNKNOWN"
+            ],
+            "default": "SEVERITY_UNSPECIFIED"
+          },
+          {
+            "name": "reviewStatus",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "REVIEW_STATUS_UNSPECIFIED",
+              "REVIEW_STATUS_PUBLISHED",
+              "REVIEW_STATUS_PENDING_REVIEW",
+              "REVIEW_STATUS_REJECTED"
+            ],
+            "default": "REVIEW_STATUS_UNSPECIFIED"
+          },
+          {
+            "name": "hasCve",
+            "description": "Set to false to list Pre-CVE Advisories without linked CVE IDs.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "publishedAfter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "publishedBefore",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AdvisoryService"
+        ]
+      },
+      "post": {
+        "operationId": "AdvisoryService_SubmitAdvisory",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2SubmitAdvisoryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2SubmitAdvisoryRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AdvisoryService"
+        ]
+      }
+    },
+    "/api/v2/advisories/review-queue": {
+      "get": {
+        "operationId": "AdvisoryService_ListReviewQueue",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListReviewQueueResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "SEVERITY_UNSPECIFIED",
+              "SEVERITY_CRITICAL",
+              "SEVERITY_HIGH",
+              "SEVERITY_MEDIUM",
+              "SEVERITY_LOW",
+              "SEVERITY_INFO",
+              "SEVERITY_UNKNOWN"
+            ],
+            "default": "SEVERITY_UNSPECIFIED"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AdvisoryService"
+        ]
+      }
+    },
+    "/api/v2/advisories/{id}": {
+      "get": {
+        "operationId": "AdvisoryService_GetAdvisory",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetAdvisoryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AdvisoryService"
+        ]
+      }
+    },
+    "/api/v2/advisories/{id}/review": {
+      "post": {
+        "operationId": "AdvisoryService_ReviewAdvisory",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ReviewAdvisoryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AdvisoryServiceReviewAdvisoryBody"
+            }
+          }
+        ],
+        "tags": [
+          "AdvisoryService"
+        ]
+      }
+    },
+    "/api/v2/audit-logs": {
+      "get": {
+        "operationId": "AuthService_ListAuditLogs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListAuditLogsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "resourceType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "resourceId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/auth/login": {
+      "post": {
+        "operationId": "AuthService_Login",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2LoginResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2LoginRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/auth/me": {
+      "get": {
+        "operationId": "AuthService_GetMe",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetMeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/collector-runs": {
+      "get": {
+        "operationId": "SourceService_ListCollectorRuns2",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListCollectorRunsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "COLLECTOR_RUN_STATUS_UNSPECIFIED",
+              "COLLECTOR_RUN_STATUS_RUNNING",
+              "COLLECTOR_RUN_STATUS_SUCCEEDED",
+              "COLLECTOR_RUN_STATUS_FAILED",
+              "COLLECTOR_RUN_STATUS_PARTIAL"
+            ],
+            "default": "COLLECTOR_RUN_STATUS_UNSPECIFIED"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      }
+    },
+    "/api/v2/dashboard/stats": {
+      "get": {
+        "operationId": "VulnerabilityService_GetDashboardStats",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetDashboardStatsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "recentLimit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      }
+    },
+    "/api/v2/exposures/check": {
+      "post": {
+        "operationId": "AssetService_CheckExposure",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CheckExposureResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2CheckExposureRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      }
+    },
+    "/api/v2/sources": {
+      "get": {
+        "operationId": "SourceService_ListSources",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListSourcesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      },
+      "post": {
+        "operationId": "SourceService_CreateSource",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateSourceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2CreateSourceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      }
+    },
+    "/api/v2/sources/{id}": {
+      "get": {
+        "operationId": "SourceService_GetSource",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetSourceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Source UUID or slug.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      },
+      "delete": {
+        "operationId": "SourceService_DeleteSource",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2DeleteSourceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      },
+      "patch": {
+        "operationId": "SourceService_UpdateSource",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateSourceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SourceServiceUpdateSourceBody"
+            }
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      }
+    },
+    "/api/v2/sources/{id}/trigger": {
+      "post": {
+        "operationId": "SourceService_TriggerCollector",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2TriggerCollectorResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Source UUID or slug.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SourceServiceTriggerCollectorBody"
+            }
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      }
+    },
+    "/api/v2/sources/{sourceId}/runs": {
+      "get": {
+        "operationId": "SourceService_ListCollectorRuns",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListCollectorRunsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "COLLECTOR_RUN_STATUS_UNSPECIFIED",
+              "COLLECTOR_RUN_STATUS_RUNNING",
+              "COLLECTOR_RUN_STATUS_SUCCEEDED",
+              "COLLECTOR_RUN_STATUS_FAILED",
+              "COLLECTOR_RUN_STATUS_PARTIAL"
+            ],
+            "default": "COLLECTOR_RUN_STATUS_UNSPECIFIED"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "SourceService"
+        ]
+      }
+    },
+    "/api/v2/teams": {
+      "get": {
+        "operationId": "TeamService_ListTeams",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListTeamsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "onlyMine",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      },
+      "post": {
+        "operationId": "TeamService_CreateTeam",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateTeamResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2CreateTeamRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      }
+    },
+    "/api/v2/teams/{id}": {
+      "get": {
+        "operationId": "TeamService_GetTeam",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetTeamResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "description": "Team UUID or slug.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamService_DeleteTeam",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2DeleteTeamResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      },
+      "patch": {
+        "operationId": "TeamService_UpdateTeam",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateTeamResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TeamServiceUpdateTeamBody"
+            }
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/alert-deliveries": {
+      "get": {
+        "operationId": "AlertService_ListAlertDeliveries",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListAlertDeliveriesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "alertRuleId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/alert-rules": {
+      "get": {
+        "operationId": "AlertService_ListAlertRules",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListAlertRulesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      },
+      "post": {
+        "operationId": "AlertService_CreateAlertRule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateAlertRuleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AlertServiceCreateAlertRuleBody"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/alert-rules/{id}": {
+      "delete": {
+        "operationId": "AlertService_DeleteAlertRule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2DeleteAlertRuleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      },
+      "patch": {
+        "operationId": "AlertService_UpdateAlertRule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateAlertRuleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AlertServiceUpdateAlertRuleBody"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/assets": {
+      "get": {
+        "operationId": "AssetService_ListAssets",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListAssetsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "assetType",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "vendorNorm",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "productNorm",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      },
+      "post": {
+        "operationId": "AssetService_CreateAsset",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateAssetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssetServiceCreateAssetBody"
+            }
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/assets/import": {
+      "post": {
+        "operationId": "AssetService_ImportAssets",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ImportAssetsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssetServiceImportAssetsBody"
+            }
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/assets/{id}": {
+      "get": {
+        "operationId": "AssetService_GetAsset",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetAssetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      },
+      "delete": {
+        "operationId": "AssetService_DeleteAsset",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2DeleteAssetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      },
+      "patch": {
+        "operationId": "AssetService_UpdateAsset",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateAssetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AssetServiceUpdateAssetBody"
+            }
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/exposures": {
+      "get": {
+        "operationId": "AssetService_ListExposures",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListExposuresResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "matchConfidence",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "MATCH_CONFIDENCE_UNSPECIFIED",
+              "MATCH_CONFIDENCE_CONFIRMED_AFFECTED",
+              "MATCH_CONFIDENCE_POTENTIAL"
+            ],
+            "default": "MATCH_CONFIDENCE_UNSPECIFIED"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "SEVERITY_UNSPECIFIED",
+              "SEVERITY_CRITICAL",
+              "SEVERITY_HIGH",
+              "SEVERITY_MEDIUM",
+              "SEVERITY_LOW",
+              "SEVERITY_INFO",
+              "SEVERITY_UNKNOWN"
+            ],
+            "default": "SEVERITY_UNSPECIFIED"
+          },
+          {
+            "name": "triageStatus",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "TRIAGE_STATUS_UNSPECIFIED",
+              "TRIAGE_STATUS_NEW",
+              "TRIAGE_STATUS_INVESTIGATING",
+              "TRIAGE_STATUS_MITIGATED",
+              "TRIAGE_STATUS_IGNORED"
+            ],
+            "default": "TRIAGE_STATUS_UNSPECIFIED"
+          },
+          {
+            "name": "isKev",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AssetService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/members": {
+      "get": {
+        "operationId": "TeamService_ListTeamMembers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListTeamMembersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      },
+      "post": {
+        "operationId": "TeamService_AddTeamMember",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2AddTeamMemberResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TeamServiceAddTeamMemberBody"
+            }
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/members/{userId}": {
+      "delete": {
+        "operationId": "TeamService_RemoveTeamMember",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2RemoveTeamMemberResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      },
+      "patch": {
+        "operationId": "TeamService_UpdateTeamMemberRole",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateTeamMemberRoleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TeamServiceUpdateTeamMemberRoleBody"
+            }
+          }
+        ],
+        "tags": [
+          "TeamService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/notification-channels": {
+      "get": {
+        "operationId": "AlertService_ListNotificationChannels",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListNotificationChannelsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "channelType",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "CHANNEL_TYPE_UNSPECIFIED",
+              "CHANNEL_TYPE_EMAIL",
+              "CHANNEL_TYPE_SLACK",
+              "CHANNEL_TYPE_TEAMS",
+              "CHANNEL_TYPE_DISCORD",
+              "CHANNEL_TYPE_WEBHOOK"
+            ],
+            "default": "CHANNEL_TYPE_UNSPECIFIED"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      },
+      "post": {
+        "operationId": "AlertService_CreateNotificationChannel",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateNotificationChannelResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AlertServiceCreateNotificationChannelBody"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/notification-channels/{id}": {
+      "delete": {
+        "operationId": "AlertService_DeleteNotificationChannel",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2DeleteNotificationChannelResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      },
+      "patch": {
+        "operationId": "AlertService_UpdateNotificationChannel",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateNotificationChannelResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AlertServiceUpdateNotificationChannelBody"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/api/v2/teams/{teamId}/notification-channels/{id}/test": {
+      "post": {
+        "operationId": "AlertService_TestNotificationChannel",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2TestNotificationChannelResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AlertServiceTestNotificationChannelBody"
+            }
+          }
+        ],
+        "tags": [
+          "AlertService"
+        ]
+      }
+    },
+    "/api/v2/tokens": {
+      "get": {
+        "operationId": "AuthService_ListAPITokens",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListAPITokensResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includeRevoked",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      },
+      "post": {
+        "operationId": "AuthService_CreateAPIToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateAPITokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2CreateAPITokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/tokens/{id}": {
+      "delete": {
+        "operationId": "AuthService_RevokeAPIToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2RevokeAPITokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/triage": {
+      "put": {
+        "operationId": "VulnerabilityService_UpdateTriageStatus",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateTriageStatusResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2UpdateTriageStatusRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      }
+    },
+    "/api/v2/triage/notes": {
+      "get": {
+        "operationId": "VulnerabilityService_ListTriageNotes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListTriageNotesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "vulnerabilityId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "advisoryId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      },
+      "post": {
+        "operationId": "VulnerabilityService_AddTriageNote",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2AddTriageNoteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2AddTriageNoteRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      }
+    },
+    "/api/v2/users": {
+      "get": {
+        "operationId": "AuthService_ListUsers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2ListUsersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "orgRole",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ORG_ROLE_UNSPECIFIED",
+              "ORG_ROLE_ADMIN",
+              "ORG_ROLE_ANALYST",
+              "ORG_ROLE_MEMBER"
+            ],
+            "default": "ORG_ROLE_UNSPECIFIED"
+          },
+          {
+            "name": "includeDisabled",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      },
+      "post": {
+        "operationId": "AuthService_CreateUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2CreateUserResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v2CreateUserRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/users/{id}": {
+      "delete": {
+        "operationId": "AuthService_DeleteUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2DeleteUserResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      },
+      "patch": {
+        "operationId": "AuthService_UpdateUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2UpdateUserResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AuthServiceUpdateUserBody"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v2/vulnerabilities": {
+      "get": {
+        "operationId": "VulnerabilityService_SearchVulnerabilities",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2SearchVulnerabilitiesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "severities",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SEVERITY_UNSPECIFIED",
+                "SEVERITY_CRITICAL",
+                "SEVERITY_HIGH",
+                "SEVERITY_MEDIUM",
+                "SEVERITY_LOW",
+                "SEVERITY_INFO",
+                "SEVERITY_UNKNOWN"
+              ]
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "isKev",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "regions",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "sourceSlugs",
+            "in": "query",
+            "required": false,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "vendor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "publishedAfter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "publishedBefore",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "onlyExposed",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "page.page",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageSize",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "page.pageToken",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      }
+    },
+    "/api/v2/vulnerabilities/{cveId}": {
+      "get": {
+        "operationId": "VulnerabilityService_GetVulnerability",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetVulnerabilityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cveId",
+            "description": "CVE ID (e.g., CVE-2026-1234) or canonical Vulnerability UUID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      }
+    },
+    "/api/v2/vulnerabilities/{cveId}/dossier": {
+      "get": {
+        "operationId": "VulnerabilityService_GetCVEDossier",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v2GetCVEDossierResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cveId",
+            "description": "CVE ID (e.g., CVE-2026-1234) or canonical Vulnerability UUID.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "teamId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "VulnerabilityService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "AdvisoryServiceReviewAdvisoryBody": {
+      "type": "object",
+      "properties": {
+        "approve": {
+          "type": "boolean",
+          "description": "True approves and publishes the Advisory; false rejects it."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "AlertServiceCreateAlertRuleBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "conditions": {
+          "$ref": "#/definitions/v2AlertRuleConditions"
+        },
+        "channelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deliveryMode": {
+          "$ref": "#/definitions/v2DeliveryMode"
+        },
+        "digestCron": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AlertServiceCreateNotificationChannelBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "channelType": {
+          "$ref": "#/definitions/v2ChannelType"
+        },
+        "config": {
+          "type": "object"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AlertServiceTestNotificationChannelBody": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "AlertServiceUpdateAlertRuleBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "conditions": {
+          "$ref": "#/definitions/v2AlertRuleConditions"
+        },
+        "channelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "replaceChannelIds": {
+          "type": "boolean"
+        },
+        "deliveryMode": {
+          "$ref": "#/definitions/v2DeliveryMode"
+        },
+        "digestCron": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AlertServiceUpdateNotificationChannelBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "config": {
+          "type": "object"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AssetServiceCreateAssetBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "assetType": {
+          "type": "string"
+        },
+        "vendorNorm": {
+          "type": "string"
+        },
+        "productNorm": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "cpe": {
+          "type": "string"
+        },
+        "purl": {
+          "type": "string"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "AssetServiceImportAssetsBody": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "description": "Supported formats: \"cyclonedx_json\", \"csv\", \"json\"."
+        },
+        "payload": {
+          "type": "string",
+          "format": "byte",
+          "description": "Raw payload bytes (base64-encoded in JSON)."
+        },
+        "payloadText": {
+          "type": "string",
+          "description": "Optional UTF-8 text payload alternative for REST/MCP callers."
+        },
+        "replaceExisting": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AssetServiceUpdateAssetBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "assetType": {
+          "type": "string"
+        },
+        "vendorNorm": {
+          "type": "string"
+        },
+        "productNorm": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "cpe": {
+          "type": "string"
+        },
+        "purl": {
+          "type": "string"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "replaceKeywords": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      }
+    },
+    "AuthServiceUpdateUserBody": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "orgRole": {
+          "$ref": "#/definitions/v2OrgRole"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "SourceServiceTriggerCollectorBody": {
+      "type": "object",
+      "properties": {
+        "isBackfill": {
+          "type": "boolean"
+        },
+        "since": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "SourceServiceUpdateSourceBody": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "trustTier": {
+          "$ref": "#/definitions/v2TrustTier"
+        },
+        "priorityRank": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "config": {
+          "type": "object"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "TeamServiceAddTeamMemberBody": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string"
+        },
+        "teamRole": {
+          "$ref": "#/definitions/v2TeamRole"
+        }
+      }
+    },
+    "TeamServiceUpdateTeamBody": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "TeamServiceUpdateTeamMemberRoleBody": {
+      "type": "object",
+      "properties": {
+        "teamRole": {
+          "$ref": "#/definitions/v2TeamRole"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "protobufNullValue": {
+      "type": "string",
+      "enum": [
+        "NULL_VALUE"
+      ],
+      "default": "NULL_VALUE",
+      "description": "Represents a JSON `null`.\n\n`NullValue` is a sentinel, using an enum with only one value to represent\nthe null value for the `Value` type union.\n\nA field of type `NullValue` with any value other than `0` is considered\ninvalid. Most ProtoJSON serializers will emit a `Value` with a `null_value`\nset as a JSON `null` regardless of the integer value, and so will round trip\nto a `0` value.\n\n - NULL_VALUE: Null value."
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v2APIToken": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tokenPrefix": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastUsedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revokedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Scoped API Token metadata. Never includes the plaintext secret or hash."
+    },
+    "v2AddTeamMemberResponse": {
+      "type": "object",
+      "properties": {
+        "member": {
+          "$ref": "#/definitions/v2TeamMember"
+        }
+      }
+    },
+    "v2AddTriageNoteRequest": {
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "string"
+        },
+        "vulnerabilityId": {
+          "type": "string"
+        },
+        "advisoryId": {
+          "type": "string"
+        },
+        "bodyMarkdown": {
+          "type": "string"
+        }
+      }
+    },
+    "v2AddTriageNoteResponse": {
+      "type": "object",
+      "properties": {
+        "triageNote": {
+          "$ref": "#/definitions/v2TriageNote"
+        },
+        "triageRecord": {
+          "$ref": "#/definitions/v2TriageRecord"
+        }
+      }
+    },
+    "v2Advisory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "sourceSlug": {
+          "type": "string"
+        },
+        "sourceName": {
+          "type": "string"
+        },
+        "externalId": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "contentMarkdown": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "cvssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "cvssVector": {
+          "type": "string"
+        },
+        "remediation": {
+          "type": "string"
+        },
+        "trustTier": {
+          "$ref": "#/definitions/v2TrustTier"
+        },
+        "reviewStatus": {
+          "$ref": "#/definitions/v2ReviewStatus"
+        },
+        "reviewReason": {
+          "type": "string"
+        },
+        "submittedByType": {
+          "type": "string"
+        },
+        "submittedById": {
+          "type": "string"
+        },
+        "submittedByName": {
+          "type": "string"
+        },
+        "reviewedById": {
+          "type": "string"
+        },
+        "cveIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "affectedPackages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AffectedPackage"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AdvisoryReference"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Security notice published by a single Source (CERT, vendor, user, or Agent).\nMay reference zero (Pre-CVE Advisory), one, or many Vulnerabilities."
+    },
+    "v2AdvisoryReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "External reference cited by an Advisory."
+    },
+    "v2AffectedPackage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "advisoryId": {
+          "type": "string"
+        },
+        "vulnerabilityId": {
+          "type": "string"
+        },
+        "vendorNorm": {
+          "type": "string"
+        },
+        "productNorm": {
+          "type": "string"
+        },
+        "cpe": {
+          "type": "string"
+        },
+        "purl": {
+          "type": "string"
+        },
+        "ecosystem": {
+          "type": "string"
+        },
+        "versionScheme": {
+          "$ref": "#/definitions/v2VersionScheme"
+        },
+        "versionStart": {
+          "type": "string"
+        },
+        "versionStartInclusive": {
+          "type": "boolean"
+        },
+        "versionEnd": {
+          "type": "string"
+        },
+        "versionEndInclusive": {
+          "type": "boolean"
+        },
+        "fixedVersion": {
+          "type": "string"
+        }
+      },
+      "description": "Affected software, firmware, hardware, or library range declared by an Advisory."
+    },
+    "v2AlertDelivery": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "alertRuleId": {
+          "type": "string"
+        },
+        "alertRuleName": {
+          "type": "string"
+        },
+        "channelId": {
+          "type": "string"
+        },
+        "channelName": {
+          "type": "string"
+        },
+        "channelType": {
+          "$ref": "#/definitions/v2ChannelType"
+        },
+        "dedupKey": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "attemptCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "lastError": {
+          "type": "string"
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Delivery attempt audit record for an Alert Rule dispatch."
+    },
+    "v2AlertRule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "conditions": {
+          "$ref": "#/definitions/v2AlertRuleConditions"
+        },
+        "channelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deliveryMode": {
+          "$ref": "#/definitions/v2DeliveryMode"
+        },
+        "digestCron": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Team-owned policy routing matching Exposures, Vulnerabilities, or Advisories to Notification Channels."
+    },
+    "v2AlertRuleConditions": {
+      "type": "object",
+      "properties": {
+        "matchTeamAssets": {
+          "type": "boolean"
+        },
+        "minMatchConfidence": {
+          "$ref": "#/definitions/v2MatchConfidence"
+        },
+        "minSeverity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "kevOnly": {
+          "type": "boolean"
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sourceSlugs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "includePreCve": {
+          "type": "boolean"
+        }
+      },
+      "description": "Policy conditions determining when an Alert Rule triggers."
+    },
+    "v2Asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "assetType": {
+          "type": "string"
+        },
+        "vendorNorm": {
+          "type": "string"
+        },
+        "productNorm": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "cpe": {
+          "type": "string"
+        },
+        "purl": {
+          "type": "string"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sourceFormat": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Software, firmware, hardware, or library entry registered in a Team's inventory."
+    },
+    "v2AssetImportError": {
+      "type": "object",
+      "properties": {
+        "rowIndex": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "identifier": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "description": "Per-row or per-component import error detail."
+    },
+    "v2AuditLog": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "actorType": {
+          "type": "string"
+        },
+        "actorId": {
+          "type": "string"
+        },
+        "actorName": {
+          "type": "string"
+        },
+        "tokenId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "resourceType": {
+          "type": "string"
+        },
+        "resourceId": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Immutable audit record for user, Agent, or system actions."
+    },
+    "v2CVEDossier": {
+      "type": "object",
+      "properties": {
+        "vulnerability": {
+          "$ref": "#/definitions/v2Vulnerability"
+        },
+        "scoreMatrix": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2SourceScoreEntry"
+          }
+        },
+        "advisories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Advisory"
+          },
+          "description": "Chronological linked Advisories across regions and vendors."
+        },
+        "affectedPackages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AffectedPackage"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AdvisoryReference"
+          }
+        },
+        "kevSignal": {
+          "$ref": "#/definitions/v2KEVSignal"
+        },
+        "epssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "epssPercentile": {
+          "type": "number",
+          "format": "double"
+        },
+        "exposures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Exposure"
+          },
+          "description": "Populated when caller specifies team_id."
+        },
+        "triageRecord": {
+          "$ref": "#/definitions/v2TriageRecord"
+        },
+        "triageNotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2TriageNote"
+          }
+        }
+      },
+      "description": "Consolidated, cross-source Dossier view of a single Vulnerability."
+    },
+    "v2ChannelType": {
+      "type": "string",
+      "enum": [
+        "CHANNEL_TYPE_UNSPECIFIED",
+        "CHANNEL_TYPE_EMAIL",
+        "CHANNEL_TYPE_SLACK",
+        "CHANNEL_TYPE_TEAMS",
+        "CHANNEL_TYPE_DISCORD",
+        "CHANNEL_TYPE_WEBHOOK"
+      ],
+      "default": "CHANNEL_TYPE_UNSPECIFIED",
+      "description": "Outbound Notification Channel type."
+    },
+    "v2CheckExposureRequest": {
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "string",
+          "description": "Supply team_id to evaluate a Team's full Asset inventory, or provide ad-hoc identifiers below."
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "cpe": {
+          "type": "string"
+        },
+        "purl": {
+          "type": "string"
+        },
+        "keywords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "minSeverity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "includePreCve": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2CheckExposureResponse": {
+      "type": "object",
+      "properties": {
+        "exposures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Exposure"
+          }
+        },
+        "confirmedCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "potentialCount": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v2CollectorHealthSummary": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "sourceSlug": {
+          "type": "string"
+        },
+        "sourceName": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "lastStatus": {
+          "$ref": "#/definitions/v2CollectorRunStatus"
+        },
+        "lastSuccessAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastError": {
+          "type": "string"
+        }
+      },
+      "description": "Compact Collector health badge shown on the Intel Dashboard."
+    },
+    "v2CollectorRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "sourceSlug": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/v2CollectorRunStatus"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "itemsFetched": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "itemsUpserted": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "errorMessage": {
+          "type": "string"
+        },
+        "isBackfill": {
+          "type": "boolean"
+        }
+      },
+      "description": "Execution record of an automated or manual Collector run."
+    },
+    "v2CollectorRunStatus": {
+      "type": "string",
+      "enum": [
+        "COLLECTOR_RUN_STATUS_UNSPECIFIED",
+        "COLLECTOR_RUN_STATUS_RUNNING",
+        "COLLECTOR_RUN_STATUS_SUCCEEDED",
+        "COLLECTOR_RUN_STATUS_FAILED",
+        "COLLECTOR_RUN_STATUS_PARTIAL"
+      ],
+      "default": "COLLECTOR_RUN_STATUS_UNSPECIFIED",
+      "description": "Execution outcome for a Collector run."
+    },
+    "v2CreateAPITokenRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v2CreateAPITokenResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "Plaintext Scoped API Token returned once upon creation; store securely."
+        },
+        "apiToken": {
+          "$ref": "#/definitions/v2APIToken"
+        }
+      }
+    },
+    "v2CreateAlertRuleResponse": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "$ref": "#/definitions/v2AlertRule"
+        }
+      }
+    },
+    "v2CreateAssetResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/definitions/v2Asset"
+        }
+      }
+    },
+    "v2CreateNotificationChannelResponse": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/definitions/v2NotificationChannel"
+        }
+      }
+    },
+    "v2CreateSourceRequest": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string",
+          "description": "Protocol such as \"csaf_2_0\" or \"rss\"."
+        },
+        "trustTier": {
+          "$ref": "#/definitions/v2TrustTier"
+        },
+        "priorityRank": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "config": {
+          "type": "object"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2CreateSourceResponse": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/definitions/v2Source"
+        }
+      }
+    },
+    "v2CreateTeamRequest": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "v2CreateTeamResponse": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "$ref": "#/definitions/v2Team"
+        }
+      }
+    },
+    "v2CreateUserRequest": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        },
+        "orgRole": {
+          "$ref": "#/definitions/v2OrgRole"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        }
+      }
+    },
+    "v2CreateUserResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/v2User"
+        }
+      }
+    },
+    "v2DashboardStats": {
+      "type": "object",
+      "properties": {
+        "totalVulnerabilities": {
+          "type": "string",
+          "format": "int64"
+        },
+        "criticalCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "highCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "kevCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "preCveAdvisoryCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "pendingReviewCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "teamExposureCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "teamConfirmedExposureCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "recentAdvisories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Advisory"
+          }
+        },
+        "collectorHealth": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2CollectorHealthSummary"
+          }
+        }
+      },
+      "description": "KPI summary payload for the Intel Dashboard."
+    },
+    "v2DeleteAlertRuleResponse": {
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2DeleteAssetResponse": {
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2DeleteNotificationChannelResponse": {
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2DeleteSourceResponse": {
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2DeleteTeamResponse": {
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2DeleteUserResponse": {
+      "type": "object",
+      "properties": {
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2DeliveryMode": {
+      "type": "string",
+      "enum": [
+        "DELIVERY_MODE_UNSPECIFIED",
+        "DELIVERY_MODE_IMMEDIATE",
+        "DELIVERY_MODE_DIGEST"
+      ],
+      "default": "DELIVERY_MODE_UNSPECIFIED",
+      "description": "Delivery mode for an Alert Rule."
+    },
+    "v2Exposure": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "assetId": {
+          "type": "string"
+        },
+        "assetName": {
+          "type": "string"
+        },
+        "assetVersion": {
+          "type": "string"
+        },
+        "vulnerabilityId": {
+          "type": "string"
+        },
+        "cveId": {
+          "type": "string"
+        },
+        "advisoryId": {
+          "type": "string"
+        },
+        "advisoryTitle": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "cvssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "isKev": {
+          "type": "boolean"
+        },
+        "matchConfidence": {
+          "$ref": "#/definitions/v2MatchConfidence"
+        },
+        "matchedReason": {
+          "type": "string"
+        },
+        "triageStatus": {
+          "$ref": "#/definitions/v2TriageStatus"
+        },
+        "firstDetectedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastEvaluatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Matched link between a Team's Asset and a Vulnerability or Pre-CVE Advisory."
+    },
+    "v2GetAdvisoryResponse": {
+      "type": "object",
+      "properties": {
+        "advisory": {
+          "$ref": "#/definitions/v2Advisory"
+        }
+      }
+    },
+    "v2GetAssetResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/definitions/v2Asset"
+        }
+      }
+    },
+    "v2GetCVEDossierResponse": {
+      "type": "object",
+      "properties": {
+        "dossier": {
+          "$ref": "#/definitions/v2CVEDossier"
+        }
+      }
+    },
+    "v2GetDashboardStatsResponse": {
+      "type": "object",
+      "properties": {
+        "stats": {
+          "$ref": "#/definitions/v2DashboardStats"
+        }
+      }
+    },
+    "v2GetMeResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/v2User"
+        },
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2UserTeamSummary"
+          }
+        }
+      }
+    },
+    "v2GetSourceResponse": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/definitions/v2Source"
+        }
+      }
+    },
+    "v2GetTeamResponse": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "$ref": "#/definitions/v2Team"
+        }
+      }
+    },
+    "v2GetVulnerabilityResponse": {
+      "type": "object",
+      "properties": {
+        "vulnerability": {
+          "$ref": "#/definitions/v2Vulnerability"
+        }
+      }
+    },
+    "v2ImportAssetsResponse": {
+      "type": "object",
+      "properties": {
+        "importedCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "updatedCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "skippedCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AssetImportError"
+          }
+        },
+        "exposuresDetected": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v2KEVSignal": {
+      "type": "object",
+      "properties": {
+        "isKev": {
+          "type": "boolean"
+        },
+        "dateAdded": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "knownRansomwareCampaignUse": {
+          "type": "boolean"
+        },
+        "requiredAction": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "description": "CISA Known Exploited Vulnerabilities (KEV) Exploitation Signal."
+    },
+    "v2ListAPITokensResponse": {
+      "type": "object",
+      "properties": {
+        "apiTokens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2APIToken"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListAdvisoriesResponse": {
+      "type": "object",
+      "properties": {
+        "advisories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Advisory"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListAlertDeliveriesResponse": {
+      "type": "object",
+      "properties": {
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AlertDelivery"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListAlertRulesResponse": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AlertRule"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListAssetsResponse": {
+      "type": "object",
+      "properties": {
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Asset"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListAuditLogsResponse": {
+      "type": "object",
+      "properties": {
+        "auditLogs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AuditLog"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListCollectorRunsResponse": {
+      "type": "object",
+      "properties": {
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2CollectorRun"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListExposuresResponse": {
+      "type": "object",
+      "properties": {
+        "exposures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Exposure"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListNotificationChannelsResponse": {
+      "type": "object",
+      "properties": {
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2NotificationChannel"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListReviewQueueResponse": {
+      "type": "object",
+      "properties": {
+        "advisories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Advisory"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListSourcesResponse": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Source"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListTeamMembersResponse": {
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2TeamMember"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListTeamsResponse": {
+      "type": "object",
+      "properties": {
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Team"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListTriageNotesResponse": {
+      "type": "object",
+      "properties": {
+        "triageNotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2TriageNote"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2ListUsersResponse": {
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2User"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2LoginRequest": {
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      }
+    },
+    "v2LoginResponse": {
+      "type": "object",
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "user": {
+          "$ref": "#/definitions/v2User"
+        }
+      }
+    },
+    "v2MatchConfidence": {
+      "type": "string",
+      "enum": [
+        "MATCH_CONFIDENCE_UNSPECIFIED",
+        "MATCH_CONFIDENCE_CONFIRMED_AFFECTED",
+        "MATCH_CONFIDENCE_POTENTIAL"
+      ],
+      "default": "MATCH_CONFIDENCE_UNSPECIFIED",
+      "description": "Certainty level of an Exposure between an Asset and a Vulnerability or Advisory."
+    },
+    "v2NotificationChannel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "channelType": {
+          "$ref": "#/definitions/v2ChannelType"
+        },
+        "config": {
+          "type": "object",
+          "description": "Channel-specific configuration (SMTP/webhook/URL). Secrets are redacted on read."
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Outbound destination receiving alerts triggered by a Team's Alert Rules."
+    },
+    "v2OrgRole": {
+      "type": "string",
+      "enum": [
+        "ORG_ROLE_UNSPECIFIED",
+        "ORG_ROLE_ADMIN",
+        "ORG_ROLE_ANALYST",
+        "ORG_ROLE_MEMBER"
+      ],
+      "default": "ORG_ROLE_UNSPECIFIED",
+      "description": "Organization-level role for a user."
+    },
+    "v2PageRequest": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "pageToken": {
+          "type": "string"
+        }
+      },
+      "description": "Pagination request parameters supporting both page-number and cursor-based pagination."
+    },
+    "v2PageResponse": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "pageSize": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "totalCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "totalPages": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "nextPageToken": {
+          "type": "string"
+        }
+      },
+      "description": "Pagination response metadata."
+    },
+    "v2RemoveTeamMemberResponse": {
+      "type": "object",
+      "properties": {
+        "removed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v2ReviewAdvisoryResponse": {
+      "type": "object",
+      "properties": {
+        "advisory": {
+          "$ref": "#/definitions/v2Advisory"
+        }
+      }
+    },
+    "v2ReviewStatus": {
+      "type": "string",
+      "enum": [
+        "REVIEW_STATUS_UNSPECIFIED",
+        "REVIEW_STATUS_PUBLISHED",
+        "REVIEW_STATUS_PENDING_REVIEW",
+        "REVIEW_STATUS_REJECTED"
+      ],
+      "default": "REVIEW_STATUS_UNSPECIFIED",
+      "description": "Publication review status for an Advisory."
+    },
+    "v2RevokeAPITokenResponse": {
+      "type": "object",
+      "properties": {
+        "apiToken": {
+          "$ref": "#/definitions/v2APIToken"
+        }
+      }
+    },
+    "v2SearchVulnerabilitiesResponse": {
+      "type": "object",
+      "properties": {
+        "vulnerabilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2Vulnerability"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/v2PageResponse"
+        }
+      }
+    },
+    "v2Severity": {
+      "type": "string",
+      "enum": [
+        "SEVERITY_UNSPECIFIED",
+        "SEVERITY_CRITICAL",
+        "SEVERITY_HIGH",
+        "SEVERITY_MEDIUM",
+        "SEVERITY_LOW",
+        "SEVERITY_INFO",
+        "SEVERITY_UNKNOWN"
+      ],
+      "default": "SEVERITY_UNSPECIFIED",
+      "description": "Canonical severity level for Vulnerabilities and Advisories."
+    },
+    "v2Source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "trustTier": {
+          "$ref": "#/definitions/v2TrustTier"
+        },
+        "priorityRank": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "config": {
+          "type": "object"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "builtIn": {
+          "type": "boolean"
+        },
+        "cursorState": {
+          "type": "object"
+        },
+        "lastSuccessAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastError": {
+          "type": "string"
+        },
+        "lastRunStatus": {
+          "$ref": "#/definitions/v2CollectorRunStatus"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "External or internal origin of Advisories managed by a Collector or submissions."
+    },
+    "v2SourceScoreEntry": {
+      "type": "object",
+      "properties": {
+        "sourceId": {
+          "type": "string"
+        },
+        "sourceSlug": {
+          "type": "string"
+        },
+        "sourceName": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "priorityRank": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "advisoryId": {
+          "type": "string"
+        },
+        "externalId": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "cvssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "cvssVector": {
+          "type": "string"
+        },
+        "isCanonical": {
+          "type": "boolean"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Per-Source severity and CVSS entry used in the Dossier score comparison matrix."
+    },
+    "v2SubmitAdvisoryRequest": {
+      "type": "object",
+      "properties": {
+        "externalId": {
+          "type": "string",
+          "description": "Optional external identifier; generated automatically when omitted."
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "contentMarkdown": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "cveIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "affectedPackages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AffectedPackage"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v2AdvisoryReference"
+          }
+        },
+        "severity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "cvssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "cvssVector": {
+          "type": "string"
+        },
+        "remediation": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v2SubmitAdvisoryResponse": {
+      "type": "object",
+      "properties": {
+        "advisory": {
+          "$ref": "#/definitions/v2Advisory"
+        }
+      }
+    },
+    "v2Team": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "memberCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "assetCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Organizational Team owning Assets, Alert Rules, and Notification Channels."
+    },
+    "v2TeamMember": {
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "orgRole": {
+          "$ref": "#/definitions/v2OrgRole"
+        },
+        "teamRole": {
+          "$ref": "#/definitions/v2TeamRole"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Membership binding a User to a Team with a TeamRole."
+    },
+    "v2TeamRole": {
+      "type": "string",
+      "enum": [
+        "TEAM_ROLE_UNSPECIFIED",
+        "TEAM_ROLE_LEAD",
+        "TEAM_ROLE_MEMBER"
+      ],
+      "default": "TEAM_ROLE_UNSPECIFIED",
+      "description": "Team-scoped membership role."
+    },
+    "v2TestNotificationChannelResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "latencyMs": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v2TriageNote": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "triageRecordId": {
+          "type": "string"
+        },
+        "authorType": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "authorName": {
+          "type": "string"
+        },
+        "bodyMarkdown": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Human- or Agent-authored assessment comment attached to a TriageRecord."
+    },
+    "v2TriageRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "teamId": {
+          "type": "string"
+        },
+        "vulnerabilityId": {
+          "type": "string"
+        },
+        "advisoryId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/v2TriageStatus"
+        },
+        "updatedById": {
+          "type": "string"
+        },
+        "updatedByName": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Team handling state for a Vulnerability or Pre-CVE Advisory."
+    },
+    "v2TriageStatus": {
+      "type": "string",
+      "enum": [
+        "TRIAGE_STATUS_UNSPECIFIED",
+        "TRIAGE_STATUS_NEW",
+        "TRIAGE_STATUS_INVESTIGATING",
+        "TRIAGE_STATUS_MITIGATED",
+        "TRIAGE_STATUS_IGNORED"
+      ],
+      "default": "TRIAGE_STATUS_UNSPECIFIED",
+      "description": "Team handling state for a Vulnerability or Pre-CVE Advisory."
+    },
+    "v2TriggerCollectorResponse": {
+      "type": "object",
+      "properties": {
+        "run": {
+          "$ref": "#/definitions/v2CollectorRun"
+        }
+      }
+    },
+    "v2TrustTier": {
+      "type": "string",
+      "enum": [
+        "TRUST_TIER_UNSPECIFIED",
+        "TRUST_TIER_OFFICIAL",
+        "TRUST_TIER_TRUSTED",
+        "TRUST_TIER_REVIEW_REQUIRED"
+      ],
+      "default": "TRUST_TIER_UNSPECIFIED",
+      "description": "Trust Tier governing whether an Advisory publishes immediately or enters the Review Queue."
+    },
+    "v2UpdateAlertRuleResponse": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "$ref": "#/definitions/v2AlertRule"
+        }
+      }
+    },
+    "v2UpdateAssetResponse": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/definitions/v2Asset"
+        }
+      }
+    },
+    "v2UpdateNotificationChannelResponse": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "#/definitions/v2NotificationChannel"
+        }
+      }
+    },
+    "v2UpdateSourceResponse": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/definitions/v2Source"
+        }
+      }
+    },
+    "v2UpdateTeamMemberRoleResponse": {
+      "type": "object",
+      "properties": {
+        "member": {
+          "$ref": "#/definitions/v2TeamMember"
+        }
+      }
+    },
+    "v2UpdateTeamResponse": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "$ref": "#/definitions/v2Team"
+        }
+      }
+    },
+    "v2UpdateTriageStatusRequest": {
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "string"
+        },
+        "vulnerabilityId": {
+          "type": "string",
+          "description": "Provide either vulnerability_id (UUID or CVE ID) or advisory_id (for Pre-CVE Advisories)."
+        },
+        "advisoryId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/v2TriageStatus"
+        },
+        "noteMarkdown": {
+          "type": "string",
+          "description": "Optional Triage Note recorded atomically with the status update."
+        }
+      }
+    },
+    "v2UpdateTriageStatusResponse": {
+      "type": "object",
+      "properties": {
+        "triageRecord": {
+          "$ref": "#/definitions/v2TriageRecord"
+        },
+        "triageNote": {
+          "$ref": "#/definitions/v2TriageNote"
+        }
+      }
+    },
+    "v2UpdateUserResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/v2User"
+        }
+      }
+    },
+    "v2User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "orgRole": {
+          "$ref": "#/definitions/v2OrgRole"
+        },
+        "authProvider": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "disabledAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "User account within the SECRA organization."
+    },
+    "v2UserTeamSummary": {
+      "type": "object",
+      "properties": {
+        "teamId": {
+          "type": "string"
+        },
+        "teamSlug": {
+          "type": "string"
+        },
+        "teamName": {
+          "type": "string"
+        },
+        "teamRole": {
+          "$ref": "#/definitions/v2TeamRole"
+        }
+      },
+      "description": "Summary of a Team membership returned with the authenticated user profile."
+    },
+    "v2VersionScheme": {
+      "type": "string",
+      "enum": [
+        "VERSION_SCHEME_UNSPECIFIED",
+        "VERSION_SCHEME_SEMVER",
+        "VERSION_SCHEME_VENDOR",
+        "VERSION_SCHEME_EXACT",
+        "VERSION_SCHEME_UNKNOWN"
+      ],
+      "default": "VERSION_SCHEME_UNSPECIFIED",
+      "description": "Versioning scheme used when evaluating affected version ranges."
+    },
+    "v2Vulnerability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "cveId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "canonicalSeverity": {
+          "$ref": "#/definitions/v2Severity"
+        },
+        "canonicalCvssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "canonicalCvssVector": {
+          "type": "string"
+        },
+        "canonicalScoreSourceId": {
+          "type": "string"
+        },
+        "canonicalScoreSourceSlug": {
+          "type": "string"
+        },
+        "isKev": {
+          "type": "boolean"
+        },
+        "kevSignal": {
+          "$ref": "#/definitions/v2KEVSignal"
+        },
+        "epssScore": {
+          "type": "number",
+          "format": "double"
+        },
+        "epssPercentile": {
+          "type": "number",
+          "format": "double"
+        },
+        "cwes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sourceSlugs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "advisoryCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "teamExposureCount": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "teamTriageStatus": {
+          "$ref": "#/definitions/v2TriageStatus"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "modifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Canonical security flaw identified by a standard identifier (primarily a CVE ID)."
+    }
+  },
+  "securityDefinitions": {
+    "BearerAuth": {
+      "type": "apiKey",
+      "description": "JWT or Scoped API Token formatted as: Bearer \u003ctoken\u003e",
+      "name": "Authorization",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
+}

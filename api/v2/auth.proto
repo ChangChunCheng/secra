@@ -1,0 +1,239 @@
+syntax = "proto3";
+
+package secra.v2;
+
+import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "v2/common.proto";
+
+option go_package = "github.com/ChangChunCheng/secra/api/gen/v2;secrav2";
+
+// User account within the SECRA organization.
+message User {
+  string id = 1;
+  string username = 2;
+  string email = 3;
+  OrgRole org_role = 4;
+  string auth_provider = 5;
+  string locale = 6;
+  string timezone = 7;
+  google.protobuf.Timestamp disabled_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+// Summary of a Team membership returned with the authenticated user profile.
+message UserTeamSummary {
+  string team_id = 1;
+  string team_slug = 2;
+  string team_name = 3;
+  TeamRole team_role = 4;
+}
+
+// Scoped API Token metadata. Never includes the plaintext secret or hash.
+message APIToken {
+  string id = 1;
+  string user_id = 2;
+  string team_id = 3;
+  string name = 4;
+  string token_prefix = 5;
+  repeated string scopes = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  google.protobuf.Timestamp last_used_at = 8;
+  google.protobuf.Timestamp revoked_at = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+// Immutable audit record for user, Agent, or system actions.
+message AuditLog {
+  string id = 1;
+  string actor_type = 2;
+  string actor_id = 3;
+  string actor_name = 4;
+  string token_id = 5;
+  string action = 6;
+  string resource_type = 7;
+  string resource_id = 8;
+  google.protobuf.Struct metadata = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  User user = 3;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  User user = 1;
+  repeated UserTeamSummary teams = 2;
+}
+
+message CreateUserRequest {
+  string username = 1;
+  string email = 2;
+  string password = 3;
+  OrgRole org_role = 4;
+  string locale = 5;
+  string timezone = 6;
+}
+
+message CreateUserResponse {
+  User user = 1;
+}
+
+message ListUsersRequest {
+  string query = 1;
+  OrgRole org_role = 2;
+  bool include_disabled = 3;
+  PageRequest page = 4;
+}
+
+message ListUsersResponse {
+  repeated User users = 1;
+  PageResponse page = 2;
+}
+
+message UpdateUserRequest {
+  string id = 1;
+  optional string email = 2;
+  optional string password = 3;
+  optional OrgRole org_role = 4;
+  optional string locale = 5;
+  optional string timezone = 6;
+  optional bool disabled = 7;
+}
+
+message UpdateUserResponse {
+  User user = 1;
+}
+
+message DeleteUserRequest {
+  string id = 1;
+}
+
+message DeleteUserResponse {
+  bool deleted = 1;
+}
+
+message CreateAPITokenRequest {
+  string name = 1;
+  string team_id = 2;
+  repeated string scopes = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message CreateAPITokenResponse {
+  // Plaintext Scoped API Token returned once upon creation; store securely.
+  string token = 1;
+  APIToken api_token = 2;
+}
+
+message ListAPITokensRequest {
+  string user_id = 1;
+  string team_id = 2;
+  bool include_revoked = 3;
+  PageRequest page = 4;
+}
+
+message ListAPITokensResponse {
+  repeated APIToken api_tokens = 1;
+  PageResponse page = 2;
+}
+
+message RevokeAPITokenRequest {
+  string id = 1;
+}
+
+message RevokeAPITokenResponse {
+  APIToken api_token = 1;
+}
+
+message ListAuditLogsRequest {
+  string actor_id = 1;
+  string action = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  google.protobuf.Timestamp since = 5;
+  google.protobuf.Timestamp until = 6;
+  PageRequest page = 7;
+}
+
+message ListAuditLogsResponse {
+  repeated AuditLog audit_logs = 1;
+  PageResponse page = 2;
+}
+
+service AuthService {
+  rpc Login(LoginRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/auth/login"
+      body: "*"
+    };
+  }
+
+  rpc GetMe(GetMeRequest) returns (GetMeResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/auth/me"
+    };
+  }
+
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/users"
+      body: "*"
+    };
+  }
+
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/users"
+    };
+  }
+
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse) {
+    option (google.api.http) = {
+      patch: "/api/v2/users/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/users/{id}"
+    };
+  }
+
+  rpc CreateAPIToken(CreateAPITokenRequest) returns (CreateAPITokenResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/tokens"
+      body: "*"
+    };
+  }
+
+  rpc ListAPITokens(ListAPITokensRequest) returns (ListAPITokensResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/tokens"
+    };
+  }
+
+  rpc RevokeAPIToken(RevokeAPITokenRequest) returns (RevokeAPITokenResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/tokens/{id}"
+    };
+  }
+
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/audit-logs"
+    };
+  }
+}

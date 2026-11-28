@@ -1,0 +1,180 @@
+syntax = "proto3";
+
+package secra.v2;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "v2/common.proto";
+
+option go_package = "github.com/ChangChunCheng/secra/api/gen/v2;secrav2";
+
+// Organizational Team owning Assets, Alert Rules, and Notification Channels.
+message Team {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string description = 4;
+  int32 member_count = 5;
+  int32 asset_count = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// Membership binding a User to a Team with a TeamRole.
+message TeamMember {
+  string team_id = 1;
+  string user_id = 2;
+  string username = 3;
+  string email = 4;
+  OrgRole org_role = 5;
+  TeamRole team_role = 6;
+  google.protobuf.Timestamp joined_at = 7;
+}
+
+message CreateTeamRequest {
+  string slug = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message CreateTeamResponse {
+  Team team = 1;
+}
+
+message GetTeamRequest {
+  // Team UUID or slug.
+  string id = 1;
+}
+
+message GetTeamResponse {
+  Team team = 1;
+}
+
+message ListTeamsRequest {
+  string query = 1;
+  bool only_mine = 2;
+  PageRequest page = 3;
+}
+
+message ListTeamsResponse {
+  repeated Team teams = 1;
+  PageResponse page = 2;
+}
+
+message UpdateTeamRequest {
+  string id = 1;
+  optional string slug = 2;
+  optional string name = 3;
+  optional string description = 4;
+}
+
+message UpdateTeamResponse {
+  Team team = 1;
+}
+
+message DeleteTeamRequest {
+  string id = 1;
+}
+
+message DeleteTeamResponse {
+  bool deleted = 1;
+}
+
+message ListTeamMembersRequest {
+  string team_id = 1;
+  PageRequest page = 2;
+}
+
+message ListTeamMembersResponse {
+  repeated TeamMember members = 1;
+  PageResponse page = 2;
+}
+
+message AddTeamMemberRequest {
+  string team_id = 1;
+  string user_id = 2;
+  TeamRole team_role = 3;
+}
+
+message AddTeamMemberResponse {
+  TeamMember member = 1;
+}
+
+message UpdateTeamMemberRoleRequest {
+  string team_id = 1;
+  string user_id = 2;
+  TeamRole team_role = 3;
+}
+
+message UpdateTeamMemberRoleResponse {
+  TeamMember member = 1;
+}
+
+message RemoveTeamMemberRequest {
+  string team_id = 1;
+  string user_id = 2;
+}
+
+message RemoveTeamMemberResponse {
+  bool removed = 1;
+}
+
+service TeamService {
+  rpc CreateTeam(CreateTeamRequest) returns (CreateTeamResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/teams"
+      body: "*"
+    };
+  }
+
+  rpc GetTeam(GetTeamRequest) returns (GetTeamResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/teams/{id}"
+    };
+  }
+
+  rpc ListTeams(ListTeamsRequest) returns (ListTeamsResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/teams"
+    };
+  }
+
+  rpc UpdateTeam(UpdateTeamRequest) returns (UpdateTeamResponse) {
+    option (google.api.http) = {
+      patch: "/api/v2/teams/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteTeam(DeleteTeamRequest) returns (DeleteTeamResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/teams/{id}"
+    };
+  }
+
+  rpc ListTeamMembers(ListTeamMembersRequest) returns (ListTeamMembersResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/teams/{team_id}/members"
+    };
+  }
+
+  rpc AddTeamMember(AddTeamMemberRequest) returns (AddTeamMemberResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/teams/{team_id}/members"
+      body: "*"
+    };
+  }
+
+  rpc UpdateTeamMemberRole(UpdateTeamMemberRoleRequest) returns (UpdateTeamMemberRoleResponse) {
+    option (google.api.http) = {
+      patch: "/api/v2/teams/{team_id}/members/{user_id}"
+      body: "*"
+    };
+  }
+
+  rpc RemoveTeamMember(RemoveTeamMemberRequest) returns (RemoveTeamMemberResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/teams/{team_id}/members/{user_id}"
+    };
+  }
+}

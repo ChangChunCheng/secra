@@ -1,0 +1,253 @@
+syntax = "proto3";
+
+package secra.v2;
+
+import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "v2/common.proto";
+
+option go_package = "github.com/ChangChunCheng/secra/api/gen/v2;secrav2";
+
+// Outbound destination receiving alerts triggered by a Team's Alert Rules.
+message NotificationChannel {
+  string id = 1;
+  string team_id = 2;
+  string name = 3;
+  ChannelType channel_type = 4;
+  // Channel-specific configuration (SMTP/webhook/URL). Secrets are redacted on read.
+  google.protobuf.Struct config = 5;
+  bool enabled = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// Policy conditions determining when an Alert Rule triggers.
+message AlertRuleConditions {
+  bool match_team_assets = 1;
+  MatchConfidence min_match_confidence = 2;
+  Severity min_severity = 3;
+  bool kev_only = 4;
+  repeated string regions = 5;
+  repeated string source_slugs = 6;
+  bool include_pre_cve = 7;
+}
+
+// Team-owned policy routing matching Exposures, Vulnerabilities, or Advisories to Notification Channels.
+message AlertRule {
+  string id = 1;
+  string team_id = 2;
+  string name = 3;
+  AlertRuleConditions conditions = 4;
+  repeated string channel_ids = 5;
+  DeliveryMode delivery_mode = 6;
+  string digest_cron = 7;
+  string timezone = 8;
+  bool enabled = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// Delivery attempt audit record for an Alert Rule dispatch.
+message AlertDelivery {
+  string id = 1;
+  string alert_rule_id = 2;
+  string alert_rule_name = 3;
+  string channel_id = 4;
+  string channel_name = 5;
+  ChannelType channel_type = 6;
+  string dedup_key = 7;
+  string status = 8;
+  int32 attempt_count = 9;
+  string last_error = 10;
+  google.protobuf.Timestamp sent_at = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message CreateNotificationChannelRequest {
+  string team_id = 1;
+  string name = 2;
+  ChannelType channel_type = 3;
+  google.protobuf.Struct config = 4;
+  bool enabled = 5;
+}
+
+message CreateNotificationChannelResponse {
+  NotificationChannel channel = 1;
+}
+
+message ListNotificationChannelsRequest {
+  string team_id = 1;
+  ChannelType channel_type = 2;
+  PageRequest page = 3;
+}
+
+message ListNotificationChannelsResponse {
+  repeated NotificationChannel channels = 1;
+  PageResponse page = 2;
+}
+
+message UpdateNotificationChannelRequest {
+  string team_id = 1;
+  string id = 2;
+  optional string name = 3;
+  google.protobuf.Struct config = 4;
+  optional bool enabled = 5;
+}
+
+message UpdateNotificationChannelResponse {
+  NotificationChannel channel = 1;
+}
+
+message DeleteNotificationChannelRequest {
+  string team_id = 1;
+  string id = 2;
+}
+
+message DeleteNotificationChannelResponse {
+  bool deleted = 1;
+}
+
+message TestNotificationChannelRequest {
+  string team_id = 1;
+  string id = 2;
+  string message = 3;
+}
+
+message TestNotificationChannelResponse {
+  bool success = 1;
+  string message = 2;
+  int32 latency_ms = 3;
+}
+
+message CreateAlertRuleRequest {
+  string team_id = 1;
+  string name = 2;
+  AlertRuleConditions conditions = 3;
+  repeated string channel_ids = 4;
+  DeliveryMode delivery_mode = 5;
+  string digest_cron = 6;
+  string timezone = 7;
+  bool enabled = 8;
+}
+
+message CreateAlertRuleResponse {
+  AlertRule rule = 1;
+}
+
+message ListAlertRulesRequest {
+  string team_id = 1;
+  optional bool enabled = 2;
+  PageRequest page = 3;
+}
+
+message ListAlertRulesResponse {
+  repeated AlertRule rules = 1;
+  PageResponse page = 2;
+}
+
+message UpdateAlertRuleRequest {
+  string team_id = 1;
+  string id = 2;
+  optional string name = 3;
+  AlertRuleConditions conditions = 4;
+  repeated string channel_ids = 5;
+  bool replace_channel_ids = 6;
+  optional DeliveryMode delivery_mode = 7;
+  optional string digest_cron = 8;
+  optional string timezone = 9;
+  optional bool enabled = 10;
+}
+
+message UpdateAlertRuleResponse {
+  AlertRule rule = 1;
+}
+
+message DeleteAlertRuleRequest {
+  string team_id = 1;
+  string id = 2;
+}
+
+message DeleteAlertRuleResponse {
+  bool deleted = 1;
+}
+
+message ListAlertDeliveriesRequest {
+  string team_id = 1;
+  string alert_rule_id = 2;
+  string channel_id = 3;
+  string status = 4;
+  PageRequest page = 5;
+}
+
+message ListAlertDeliveriesResponse {
+  repeated AlertDelivery deliveries = 1;
+  PageResponse page = 2;
+}
+
+service AlertService {
+  rpc CreateNotificationChannel(CreateNotificationChannelRequest) returns (CreateNotificationChannelResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/teams/{team_id}/notification-channels"
+      body: "*"
+    };
+  }
+
+  rpc ListNotificationChannels(ListNotificationChannelsRequest) returns (ListNotificationChannelsResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/teams/{team_id}/notification-channels"
+    };
+  }
+
+  rpc UpdateNotificationChannel(UpdateNotificationChannelRequest) returns (UpdateNotificationChannelResponse) {
+    option (google.api.http) = {
+      patch: "/api/v2/teams/{team_id}/notification-channels/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteNotificationChannel(DeleteNotificationChannelRequest) returns (DeleteNotificationChannelResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/teams/{team_id}/notification-channels/{id}"
+    };
+  }
+
+  rpc TestNotificationChannel(TestNotificationChannelRequest) returns (TestNotificationChannelResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/teams/{team_id}/notification-channels/{id}/test"
+      body: "*"
+    };
+  }
+
+  rpc CreateAlertRule(CreateAlertRuleRequest) returns (CreateAlertRuleResponse) {
+    option (google.api.http) = {
+      post: "/api/v2/teams/{team_id}/alert-rules"
+      body: "*"
+    };
+  }
+
+  rpc ListAlertRules(ListAlertRulesRequest) returns (ListAlertRulesResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/teams/{team_id}/alert-rules"
+    };
+  }
+
+  rpc UpdateAlertRule(UpdateAlertRuleRequest) returns (UpdateAlertRuleResponse) {
+    option (google.api.http) = {
+      patch: "/api/v2/teams/{team_id}/alert-rules/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteAlertRule(DeleteAlertRuleRequest) returns (DeleteAlertRuleResponse) {
+    option (google.api.http) = {
+      delete: "/api/v2/teams/{team_id}/alert-rules/{id}"
+    };
+  }
+
+  rpc ListAlertDeliveries(ListAlertDeliveriesRequest) returns (ListAlertDeliveriesResponse) {
+    option (google.api.http) = {
+      get: "/api/v2/teams/{team_id}/alert-deliveries"
+    };
+  }
+}
