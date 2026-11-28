@@ -1,11 +1,5 @@
-import { RoutePlaceholder } from '@/components/layout/RoutePlaceholder';
+import { AdminView } from '@/components/admin';
 
 export default function AdminPage() {
-  return (
-    <RoutePlaceholder
-      titleKey="views.admin.title"
-      subtitleKey="views.admin.subtitle"
-      routePath="/admin"
-    />
-  );
+  return <AdminView />;
 }
